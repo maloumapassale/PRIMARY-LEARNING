@@ -148,8 +148,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Laquelle de ces formes est un rond ?',
             options: [
               { id: 'carre', label: 'Le carré', visualType: 'shape', visualValue: 'square' },
@@ -163,8 +163,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Compte avec ton doigt : combien y a-t-il de pommes ?',
             promptVisual: 'apples4',
             options: [
@@ -179,8 +179,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Quelle forme a 3 côtés pointus comme un toit ?',
             options: [
               { id: 'triangle', label: 'Le triangle', visualType: 'shape', visualValue: 'triangle' },
@@ -194,8 +194,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Quel nombre vient juste après 2 quand on compte ?',
             options: [
               { id: '1', label: '1', visualType: 'number', visualValue: '1' },
@@ -209,8 +209,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Combien de doigts as-tu sur une seule main ?',
             options: [
               { id: '3', label: '3 doigts', visualType: 'number', visualValue: '3' },
@@ -278,8 +278,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Compte toutes ces pommes : combien y en a-t-il ?',
             promptVisual: 'apples7',
             options: [
@@ -294,8 +294,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Quel est le nombre le plus grand entre 4, 9 et 2 ?',
             options: [
               { id: '4', label: '4', visualType: 'number', visualValue: '4' },
@@ -309,8 +309,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Combien de côtés égaux a un carré ?',
             options: [
               { id: '3', label: '3 côtés', visualType: 'number', visualValue: '3' },
@@ -324,8 +324,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Quel nombre vient juste avant 10 ?',
             options: [
               { id: '7', label: '7', visualType: 'number', visualValue: '7' },
@@ -339,8 +339,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Combien as-tu de doigts sur tes deux mains ensemble ?',
             options: [
               { id: '6', label: '6 doigts', visualType: 'number', visualValue: '6' },
@@ -408,8 +408,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Regarde : 2 pommes rouges plus 3 pommes vertes, combien cela fait ?',
             promptVisual: 'add2plus3',
             options: [
@@ -424,8 +424,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Si j’ai 6 billes et que j’en donne 2, combien m’en reste-t-il ?',
             options: [
               { id: '3', label: '3 billes', visualType: 'number', visualValue: '3' },
@@ -439,8 +439,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Continue la suite logique : 2 · 4 · 6 · … ?',
             options: [
               { id: '7', label: '7', visualType: 'number', visualValue: '7' },
@@ -454,8 +454,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Combien font 4 + 4 ?',
             options: [
               { id: '6', label: '6', visualType: 'number', visualValue: '6' },
@@ -469,8 +469,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'J’ai 7 bonbons. Combien m’en manque-t-il pour en avoir 10 ?',
             options: [
               { id: '2', label: '2', visualType: 'number', visualValue: '2' },
@@ -552,8 +552,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Par quelle lettre commence le mot « Abeille » ?',
             promptVisual: 'letterA',
             options: [
@@ -568,8 +568,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Quelle lettre fait une bouche toute ronde comme « Orange » ?',
             options: [
               { id: 'I', label: 'La lettre I', visualType: 'letter', visualValue: 'I' },
@@ -583,8 +583,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Quel animal commence par le son « Ch » comme Chocolat ?',
             promptVisual: 'cat',
             options: [
@@ -599,8 +599,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Par quelle lettre commence le mot « Maman » ?',
             options: [
               { id: 'E', label: 'La lettre E', visualType: 'letter', visualValue: 'E' },
@@ -614,8 +614,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Quel mot commence par le même son que « Étoile » ?',
             promptVisual: 'star',
             options: [
@@ -684,8 +684,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Que font les lettres M et A ensemble ?',
             options: [
               { id: 'ma', label: 'MA (comme Maman)', visualType: 'word', visualValue: 'MA' },
@@ -699,8 +699,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Combien de syllabes entend-on dans « PA-PA » ?',
             options: [
               { id: '1', label: '1 syllabe', visualType: 'number', visualValue: '1' },
@@ -714,8 +714,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Quel mot rime (finit pareil) avec « Bateau » ?',
             options: [
               { id: 'gateau', label: 'Gâteau', visualType: 'word', visualValue: 'EAU' },
@@ -729,8 +729,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Quelle syllabe est au début du mot « LAPIN » ?',
             options: [
               { id: 'bo', label: 'BO', visualType: 'word', visualValue: 'BO' },
@@ -744,8 +744,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Quel mot rime avec « Chat » ?',
             options: [
               { id: 'rat', label: 'Rat', visualType: 'word', visualValue: 'AT' },
@@ -813,8 +813,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Quel mot lis-tu si tu colles « MO » et « TO » ?',
             options: [
               { id: 'moto', label: 'MOTO', visualType: 'word', visualValue: 'MOTO' },
@@ -828,8 +828,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Quel est le contraire du mot « Grand » ?',
             options: [
               { id: 'petit', label: 'Petit', visualType: 'word', visualValue: 'Petit' },
@@ -843,8 +843,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Quand il y a plusieurs pommes, quelle lettre ajoute-t-on souvent à la fin ?',
             options: [
               { id: 'S', label: 'La lettre S', visualType: 'letter', visualValue: 'S' },
@@ -858,8 +858,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Quel est le contraire du « Jour » ?',
             options: [
               { id: 'matin', label: 'Le matin', visualType: 'word', visualValue: '☀' },
@@ -873,8 +873,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Quel mot forment les syllabes « A » et « MI » ?',
             options: [
               { id: 'ami', label: 'AMI', visualType: 'word', visualValue: 'AMI' },
@@ -907,7 +907,7 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
         cycleHint: 'Petite Section · Premiers mots',
         lessonTitle: 'Dire bonjour, les couleurs et 1-2-3 en anglais',
         lessonSubtitle:
-          'Touche chaque carte pour entendre Camille et Léo parler en anglais !',
+          'Touche chaque carte pour entendre Bolide et Sami parler en anglais !',
         cards: [
           {
             id: 'es-hello',
@@ -962,8 +962,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'En anglais, quelle couleur s’appelle « Red » ?',
             promptVisual: 'strawberry',
             options: [
@@ -978,8 +978,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Que dit-on en anglais pour dire « Bonjour » ?',
             options: [
               { id: 'hello', label: 'Hello !', visualType: 'word', visualValue: 'Hi' },
@@ -993,8 +993,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Quelle couleur s’appelle « Blue » en anglais ?',
             options: [
               { id: 'yellow', label: 'Jaune (Yellow)', visualType: 'color', visualValue: '#eab308' },
@@ -1008,8 +1008,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Combien fait « Two » en anglais ?',
             options: [
               { id: '1', label: '1 (One)', visualType: 'number', visualValue: '1' },
@@ -1023,8 +1023,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'En anglais, quel animal est un « Cat » ?',
             options: [
               { id: 'cat', label: 'Le chat (Cat)', visualType: 'animal', visualValue: 'cat' },
@@ -1098,8 +1098,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'En anglais, quelle couleur est « Green » ?',
             options: [
               { id: 'green', label: 'Vert (Green)', visualType: 'color', visualValue: '#16a34a' },
@@ -1113,8 +1113,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Quel animal s’appelle « Duck » en anglais ?',
             options: [
               { id: 'duck', label: 'Le canard (Duck)', visualType: 'animal', visualValue: 'duck' },
@@ -1128,8 +1128,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Que veut dire « Five » en anglais ?',
             options: [
               { id: '3', label: '3', visualType: 'number', visualValue: '3' },
@@ -1143,8 +1143,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Que dit-on en anglais pour dire « Au revoir » ?',
             options: [
               { id: 'bye', label: 'Goodbye !', visualType: 'word', visualValue: 'Bye' },
@@ -1158,8 +1158,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Quelle couleur du soleil s’appelle « Yellow » en anglais ?',
             promptVisual: 'sun',
             options: [
@@ -1234,8 +1234,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Que dit-on en anglais pour dire « Merci » ?',
             options: [
               { id: 'thanks', label: 'Thank you !', visualType: 'word', visualValue: 'Merci' },
@@ -1249,8 +1249,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Quelle météo annonce « It is sunny » ?',
             promptVisual: 'sun',
             options: [
@@ -1265,8 +1265,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Que veut dire le mot anglais « Yes » ?',
             options: [
               { id: 'oui', label: 'Oui', visualType: 'word', visualValue: 'Oui' },
@@ -1280,8 +1280,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Combien vaut le nombre « Ten » en anglais ?',
             options: [
               { id: '5', label: '5', visualType: 'number', visualValue: '5' },
@@ -1295,8 +1295,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Si je dis « It is raining », que dois-je prendre ?',
             promptVisual: 'rain',
             options: [
@@ -1379,8 +1379,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'De quelle couleur est une fraise bien mûre ?',
             promptVisual: 'strawberry',
             options: [
@@ -1395,8 +1395,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Quel animal fait « Meuh » dans le pré ?',
             options: [
               { id: 'chat', label: 'Le chat', visualType: 'animal', visualValue: 'cat' },
@@ -1410,8 +1410,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Que prend-on quand il pleut dehors pour rester au sec ?',
             promptVisual: 'rain',
             options: [
@@ -1426,8 +1426,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Quel animal nage sur la mare et fait « Coin-coin » ?',
             options: [
               { id: 'canard', label: 'Le canard', visualType: 'animal', visualValue: 'duck' },
@@ -1441,8 +1441,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Que met-on quand il y a un grand soleil très lumineux ?',
             promptVisual: 'sun',
             options: [
@@ -1511,8 +1511,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Quelle partie du corps sert à écouter la musique ?',
             options: [
               { id: 'oreilles', label: 'Les oreilles', visualType: 'word', visualValue: 'Ouïe' },
@@ -1526,8 +1526,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'À quelle saison fait-il très froid avec parfois de la neige ?',
             options: [
               { id: 'hiver', label: 'L’hiver', visualType: 'word', visualValue: '❄' },
@@ -1541,8 +1541,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'De quoi a besoin une petite graine pour devenir une fleur ?',
             options: [
               { id: 'eau', label: 'D’eau et de soleil', visualType: 'word', visualValue: '💧' },
@@ -1556,8 +1556,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'À quelle saison les feuilles des arbres deviennent-elles orange et tombent ?',
             options: [
               { id: 'automne', label: 'L’automne', visualType: 'word', visualValue: '🍂' },
@@ -1571,8 +1571,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Avec quoi voit-on les belles couleurs de l’arc-en-ciel ?',
             options: [
               { id: 'yeux', label: 'Les yeux', visualType: 'word', visualValue: 'Voir' },
@@ -1640,8 +1640,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 1,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 1 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 1 de Bolide',
             question: 'Regarde l’horloge : la petite aiguille montre le 3 et la grande est tout en haut. Quelle heure est-il ?',
             promptVisual: 'clock3',
             options: [
@@ -1656,8 +1656,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 2,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 1 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 1 de Sami',
             question: 'Combien de jours y a-t-il dans une semaine complète ?',
             options: [
               { id: '5', label: '5 jours', visualType: 'number', visualValue: '5' },
@@ -1671,8 +1671,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 3,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 2 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 2 de Bolide',
             question: 'Lequel de ces éléments est un être VIVANT qui grandit ?',
             options: [
               { id: 'chat', label: 'Un chaton', visualType: 'animal', visualValue: 'cat' },
@@ -1686,8 +1686,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 4,
             speaker: 'boy',
-            speakerName: 'Léo',
-            speakerRole: 'Question 2 de Léo',
+            speakerName: 'Sami',
+            speakerRole: 'Question 2 de Sami',
             question: 'Quel bon geste protège la planète dans les toilettes ou à l’évier ?',
             options: [
               { id: 'fermer', label: 'Fermer le robinet après usage', visualType: 'word', visualValue: '💧' },
@@ -1701,8 +1701,8 @@ export const MATERNELLE_DOMAINS: DomainModule[] = [
           {
             id: 5,
             speaker: 'girl',
-            speakerName: 'Camille',
-            speakerRole: 'Question 3 de Camille',
+            speakerName: 'Bolide',
+            speakerRole: 'Question 3 de Bolide',
             question: 'Quel moment de la journée vient juste après le matin ?',
             options: [
               { id: 'midi', label: 'Le midi (repas)', visualType: 'word', visualValue: '12h' },

@@ -7,6 +7,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useAppPreferences } from '../contexts/AppPreferencesContext';
 import {
   ClassroomToolId,
   GradeLevel,
@@ -26,6 +27,13 @@ interface LessonJournalViewProps {
 const DAYS: SchoolDay[] = ['Lundi', 'Mardi', 'Jeudi', 'Vendredi'];
 const LEVELS: GradeLevel[] = ['CP', 'CE1', 'CE2', 'CM1', 'CM2'];
 
+const DAY_EN: Record<SchoolDay, string> = {
+  Lundi: 'Monday',
+  Mardi: 'Tuesday',
+  Jeudi: 'Thursday',
+  Vendredi: 'Friday',
+};
+
 export function LessonJournalView({
   lessons,
   onToggleComplete,
@@ -34,6 +42,9 @@ export function LessonJournalView({
   onResetLessons,
   onOpenTool,
 }: LessonJournalViewProps) {
+  const { lang } = useAppPreferences();
+  const isEn = lang === 'en';
+
   const [selectedDay, setSelectedDay] = useState<'Tous' | SchoolDay>('Tous');
   const [selectedLevel, setSelectedLevel] = useState<'Tous' | GradeLevel>('Tous');
   const [showForm, setShowForm] = useState(false);
@@ -75,78 +86,80 @@ export function LessonJournalView({
 
   return (
     <div className="space-y-6">
-      {/* Header & Summary */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-            Cahier journal de la semaine
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
+            {isEn ? 'Weekly Lesson Planner' : 'Cahier journal de la semaine'}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Organisez vos séances du CP au CM2 et lancez directement les outils
-            du tableau.
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            {isEn
+              ? 'Plan Grades 1–5 lessons and launch interactive board tools directly.'
+              : 'Organisez vos séances du CP au CM2 et lancez directement les outils du tableau.'}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="font-mono-tabular text-xs font-medium text-slate-600">
-            {completedCount} / {lessons.length} séances réalisées
+          <span className="font-mono-tabular text-xs font-medium text-slate-600 dark:text-slate-400">
+            {completedCount} / {lessons.length}{' '}
+            {isEn ? 'completed' : 'séances réalisées'}
           </span>
           <button
             type="button"
             onClick={() => setShowForm((s) => !s)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Ajouter une séance</span>
+            <span>{isEn ? 'Add lesson' : 'Ajouter une séance'}</span>
           </button>
         </div>
       </div>
 
-      {/* Add Lesson Form */}
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-slate-900">
-              Nouvelle séance dans le cahier journal
+            <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
+              {isEn
+                ? 'New lesson session'
+                : 'Nouvelle séance dans le cahier journal'}
             </h2>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
+              className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
             >
-              Annuler
+              {isEn ? 'Cancel' : 'Annuler'}
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Jour
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {isEn ? 'Day' : 'Jour'}
               </label>
               <select
                 value={day}
                 onChange={(e) => setDay(e.target.value as SchoolDay)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {DAYS.map((d) => (
                   <option key={d} value={d}>
-                    {d}
+                    {isEn ? DAY_EN[d] : d}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Niveau
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {isEn ? 'Level' : 'Niveau'}
               </label>
               <select
                 value={level}
                 onChange={(e) => setLevel(e.target.value as GradeLevel)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               >
                 {LEVELS.map((lv) => (
                   <option key={lv} value={lv}>
@@ -157,84 +170,96 @@ export function LessonJournalView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Début
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {isEn ? 'Start' : 'Début'}
               </label>
               <input
                 type="text"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
                 placeholder="09h00"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Fin
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {isEn ? 'End' : 'Fin'}
               </label>
               <input
                 type="text"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
                 placeholder="09h45"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Discipline
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {isEn ? 'Subject' : 'Discipline'}
               </label>
               <input
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Français, Maths..."
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Titre de la séance *
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {isEn ? 'Lesson title *' : 'Titre de la séance *'}
               </label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex. : Découverte de la multiplication par 10"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                placeholder={
+                  isEn
+                    ? 'e.g. Multiplying by 10'
+                    : 'Ex. : Découverte de la multiplication par 10'
+                }
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
-                Matériel nécessaire
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                {isEn ? 'Materials needed' : 'Matériel nécessaire'}
               </label>
               <input
                 type="text"
                 value={material}
                 onChange={(e) => setMaterial(e.target.value)}
-                placeholder="Ardoises, étiquettes, manuel..."
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+                placeholder={
+                  isEn
+                    ? 'Slates, flashcards, workbook...'
+                    : 'Ardoises, étiquettes, manuel...'
+                }
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
-              Objectif d’apprentissage *
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              {isEn ? 'Learning objective *' : 'Objectif d’apprentissage *'}
             </label>
             <input
               type="text"
               required
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
-              placeholder="Ce que les élèves doivent savoir faire en fin de séance"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900"
+              placeholder={
+                isEn
+                  ? 'What pupils should be able to do by the end of the session'
+                  : 'Ce que les élèves doivent savoir faire en fin de séance'
+              }
+              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
             />
           </div>
 
@@ -243,14 +268,14 @@ export function LessonJournalView({
               type="submit"
               className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition-colors cursor-pointer"
             >
-              Enregistrer la séance
+              {isEn ? 'Save session' : 'Enregistrer la séance'}
             </button>
           </div>
         </form>
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-3">
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
         <div className="flex flex-wrap items-center gap-1">
           {(['Tous', ...DAYS] as const).map((d) => (
             <button
@@ -259,11 +284,11 @@ export function LessonJournalView({
               onClick={() => setSelectedDay(d)}
               className={`min-h-[44px] px-3 py-1.5 text-xs font-medium rounded-lg transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedDay === d
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-slate-900 dark:bg-sky-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              {d}
+              {d === 'Tous' ? (isEn ? 'All' : 'Tous') : isEn ? DAY_EN[d] : d}
             </button>
           ))}
         </div>
@@ -278,10 +303,10 @@ export function LessonJournalView({
                 className={`min-h-[44px] px-3 py-1.5 text-xs font-medium rounded-lg transition-all active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedLevel === lv
                     ? 'bg-sky-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                {lv}
+                {lv === 'Tous' ? (isEn ? 'All' : 'Tous') : lv}
               </button>
             ))}
           </div>
@@ -289,28 +314,31 @@ export function LessonJournalView({
           <button
             type="button"
             onClick={onResetLessons}
-            title="Restaurer la semaine type"
-            className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
+            title={isEn ? 'Restore default week' : 'Restaurer la semaine type'}
+            className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Semaine type</span>
+            <span>{isEn ? 'Sample week' : 'Semaine type'}</span>
           </button>
         </div>
       </div>
 
       {/* Lessons List */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-600">
-          Aucune séance ne correspond à ce filtre. Ajoutez une séance ou
-          élargissez les critères ci-dessus.
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center text-sm text-slate-600 dark:text-slate-400">
+          {isEn
+            ? 'No lessons match this filter. Add a session or widen your filters above.'
+            : 'Aucune séance ne correspond à ce filtre. Ajoutez une séance ou élargissez les critères ci-dessus.'}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800">
           {filtered.map((lesson) => (
             <div
               key={lesson.id}
               className={`p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
-                lesson.completed ? 'bg-slate-50/70' : 'bg-white'
+                lesson.completed
+                  ? 'bg-slate-50/70 dark:bg-slate-800/40'
+                  : 'bg-white dark:bg-slate-900'
               }`}
             >
               <div className="flex items-start gap-3.5">
@@ -319,30 +347,33 @@ export function LessonJournalView({
                   onClick={() => onToggleComplete(lesson.id)}
                   aria-label={
                     lesson.completed
-                      ? 'Marquer comme non réalisée'
-                      : 'Marquer comme réalisée'
+                      ? isEn
+                        ? 'Mark as incomplete'
+                        : 'Marquer comme non réalisée'
+                      : isEn
+                        ? 'Mark as completed'
+                        : 'Marquer comme réalisée'
                   }
                   className="min-w-[44px] min-h-[44px] -m-2 flex items-center justify-center text-slate-400 hover:text-sky-600 transition-colors cursor-pointer shrink-0"
                 >
                   {lesson.completed ? (
-                    <CheckCircle2 className="w-6 h-6 text-emerald-600" />
+                    <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
                   ) : (
                     <Circle className="w-6 h-6" />
                   )}
                 </button>
 
                 <div className="space-y-1">
-                  {/* Unboxed clean metadata with typographic separators */}
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="font-semibold text-slate-800">
-                      {lesson.day}
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      {isEn ? DAY_EN[lesson.day] : lesson.day}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono-tabular">
                       {lesson.startTime}–{lesson.endTime}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-sky-700">
+                    <span className="font-semibold text-sky-700 dark:text-sky-400">
                       {lesson.level}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -350,8 +381,8 @@ export function LessonJournalView({
                     {lesson.completed && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-medium text-emerald-700">
-                          Séance faite
+                        <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                          {isEn ? 'Done' : 'Séance faite'}
                         </span>
                       </>
                     )}
@@ -360,17 +391,17 @@ export function LessonJournalView({
                   <h3
                     className={`font-display text-base font-semibold ${
                       lesson.completed
-                        ? 'text-slate-500 line-through'
-                        : 'text-slate-900'
+                        ? 'text-slate-500 dark:text-slate-400 line-through'
+                        : 'text-slate-900 dark:text-slate-100'
                     }`}
                   >
                     {lesson.title}
                   </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                     {lesson.objective}
                   </p>
-                  <div className="text-xs text-slate-500">
-                    Matériel : {lesson.material}
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    {isEn ? 'Materials' : 'Matériel'} : {lesson.material}
                   </div>
                 </div>
               </div>
@@ -380,9 +411,11 @@ export function LessonJournalView({
                   <button
                     type="button"
                     onClick={() => onOpenTool(lesson.linkedTool!)}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Ouvrir au tableau</span>
+                    <span>
+                      {isEn ? 'Open on board' : 'Ouvrir au tableau'}
+                    </span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -390,8 +423,8 @@ export function LessonJournalView({
                   <button
                     type="button"
                     onClick={() => onDeleteLesson(lesson.id)}
-                    aria-label="Supprimer cette séance"
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                    aria-label={isEn ? 'Delete lesson' : 'Supprimer cette séance'}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

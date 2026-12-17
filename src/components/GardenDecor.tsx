@@ -41,9 +41,9 @@ export function FlowerGarland() {
       aria-hidden="true"
     >
       <FlowerBlossom variant="pink" className="w-6 h-6 animate-kid-float" />
-      <span className="w-6 h-0.5 rounded-full bg-pink-200" />
+      <span className="w-6 h-0.5 rounded-full bg-pink-200 dark:bg-pink-800" />
       <FlowerBlossom variant="blue" className="w-7 h-7 animate-kid-wave" />
-      <span className="w-6 h-0.5 rounded-full bg-sky-200" />
+      <span className="w-6 h-0.5 rounded-full bg-sky-200 dark:bg-sky-800" />
       <FlowerBlossom variant="pink" className="w-6 h-6 animate-kid-float" />
     </div>
   );

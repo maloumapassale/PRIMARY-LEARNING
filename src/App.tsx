@@ -6,29 +6,35 @@ import {
   BookOpenCheck,
   Calculator,
   CalendarDays,
+  Clock,
   GraduationCap,
   HeartHandshake,
   Home,
   LayoutGrid,
+  Moon,
   PhoneCall,
   Play,
   PlayCircle,
   Sparkles,
+  Sun,
   Users,
   Volume2,
   X,
-  Clock,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ClassroomTimer } from './components/ClassroomTimer';
 import { KidsLearningApp } from './components/KidsLearningApp';
 import { LessonJournalView } from './components/LessonJournalView';
 import { MorningRitualsView } from './components/MorningRitualsView';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ParentPortalView } from './components/ParentPortalView';
+import { PrivacyAndStoreModal } from './components/PrivacyAndStoreModal';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { TeacherClassHubView } from './components/TeacherClassHubView';
 import { ClockTool } from './components/simulations/ClockTool';
 import { FractionsTool } from './components/simulations/FractionsTool';
 import { NumberLineTool } from './components/simulations/NumberLineTool';
+import { useAppPreferences } from './contexts/AppPreferencesContext';
 import { INITIAL_LESSONS, INITIAL_STUDENTS } from './data/primaryData';
 import { auth, signInWithGooglePopup, signOutFirebase } from './firebase';
 import {
@@ -61,17 +67,18 @@ import {
   StudentRecord,
   TeacherSection,
 } from './types/education';
+import { welcomeMusicBox } from './utils/kidAudio';
 
 const LESSONS_KEY = 'atelier_savoir_primaire_lessons_v1';
 const STUDENTS_KEY = 'atelier_savoir_primaire_students_v1';
 const ACK_ALERTS_KEY = 'passale_ack_homework_alerts_v1';
 
-function speakCallNotification(text: string) {
+function speakCallNotification(text: string, lang: 'fr' | 'en') {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'fr-FR';
+    utter.lang = lang === 'en' ? 'en-US' : 'fr-FR';
     utter.rate = 0.96;
     utter.pitch = 1.04;
     window.speechSynthesis.speak(utter);
@@ -81,11 +88,17 @@ function speakCallNotification(text: string) {
 }
 
 export default function App() {
+  const { lang, toggleLang, theme, toggleTheme } = useAppPreferences();
+  const isEn = lang === 'en';
+
   const [mode, setMode] = useState<AppMode>('kids');
   const [kidPage, setKidPage] = useState<KidPage>('accueil');
   const [teacherSection, setTeacherSection] =
     useState<TeacherSection>('tableau');
   const [activeTool, setActiveTool] = useState<ClassroomToolId>('fractions');
+  const [storeModalTab, setStoreModalTab] = useState<'privacy' | 'stores' | null>(
+    null
+  );
 
   // Firebase Auth State
   const [user, setUser] = useState<User | null>(null);
@@ -180,6 +193,28 @@ export default function App() {
       // Ignore storage errors
     }
   }, [dismissedAlertIds]);
+
+  // Soft background music integrated silently across all child & follow-up pages (disabled in Teacher mode)
+  useEffect(() => {
+    if (mode === 'teacher') {
+      welcomeMusicBox.stop();
+      return;
+    }
+
+    welcomeMusicBox.start();
+    const resumeOnInteraction = () => {
+      welcomeMusicBox.start();
+    };
+
+    window.addEventListener('pointerdown', resumeOnInteraction, {
+      passive: true,
+    });
+    window.addEventListener('keydown', resumeOnInteraction, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', resumeOnInteraction);
+      window.removeEventListener('keydown', resumeOnInteraction);
+    };
+  }, [mode]);
 
   // 1. Auth Listener
   useEffect(() => {
@@ -289,7 +324,6 @@ export default function App() {
   }, [authReady, user, linkedParentClassId]);
 
   // 6. Parent Live Subscriptions (Homeworks, Submissions, Call Notifications)
-  // Guarded on `linkedStudent` so Firestore `isClassParent(classId)` holds strictly
   useEffect(() => {
     if (!authReady || !user || !linkedParentClassId || !linkedStudent) {
       setParentHomeworks([]);
@@ -380,25 +414,36 @@ export default function App() {
     }
   }, [incomingCallAlert, linkedStudent]);
 
-  const handleSignInWithRole = useCallback(async (role: AccountRole) => {
-    setAuthLoading(true);
-    setAuthError(null);
-    try {
-      const cred = await signInWithGooglePopup();
-      await upsertUserProfile(
-        cred.user.uid,
-        cred.user.displayName ||
-          (role === 'teacher' ? 'Enseignant Passale' : 'Parent Passale'),
-        role
-      );
-    } catch {
-      setAuthError(
-        'Connexion Google annulée ou bloquée. Autorisez la fenêtre popup puis réessayez.'
-      );
-    } finally {
-      setAuthLoading(false);
-    }
-  }, []);
+  const handleSignInWithRole = useCallback(
+    async (role: AccountRole) => {
+      setAuthLoading(true);
+      setAuthError(null);
+      try {
+        const cred = await signInWithGooglePopup();
+        await upsertUserProfile(
+          cred.user.uid,
+          cred.user.displayName ||
+            (role === 'teacher'
+              ? isEn
+                ? 'Passale Teacher'
+                : 'Enseignant Passale'
+              : isEn
+                ? 'Passale Parent'
+                : 'Parent Passale'),
+          role
+        );
+      } catch {
+        setAuthError(
+          isEn
+            ? 'Google sign-in was canceled or blocked. Allow popups and try again.'
+            : 'Connexion Google annulée ou bloquée. Autorisez la fenêtre popup puis réessayez.'
+        );
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [isEn]
+  );
 
   const handleSignOut = useCallback(async () => {
     await signOutFirebase();
@@ -441,15 +486,30 @@ export default function App() {
     mobileLabel: string;
     icon: typeof Home;
   }[] = [
-    { id: 'accueil', label: '1. Accueil', mobileLabel: 'Accueil', icon: Home },
+    {
+      id: 'accueil',
+      label: isEn ? '1. Home' : '1. Accueil',
+      mobileLabel: isEn ? 'Home' : 'Accueil',
+      icon: Home,
+    },
     {
       id: 'domaines',
-      label: '2. Matières',
-      mobileLabel: 'Matières',
+      label: isEn ? '2. Subjects' : '2. Matières',
+      mobileLabel: isEn ? 'Subjects' : 'Matières',
       icon: LayoutGrid,
     },
-    { id: 'etude', label: '3. Étudier', mobileLabel: 'Étudier', icon: BookOpen },
-    { id: 'quiz', label: '4. Quiz', mobileLabel: 'Quiz', icon: PlayCircle },
+    {
+      id: 'etude',
+      label: isEn ? '3. Study' : '3. Étudier',
+      mobileLabel: isEn ? 'Study' : 'Étudier',
+      icon: BookOpen,
+    },
+    {
+      id: 'quiz',
+      label: '4. Quiz',
+      mobileLabel: 'Quiz',
+      icon: PlayCircle,
+    },
   ];
 
   const teacherNavItems: {
@@ -460,26 +520,26 @@ export default function App() {
   }[] = [
     {
       id: 'tableau',
-      label: 'Tableau',
-      mobileLabel: 'Tableau',
+      label: isEn ? 'Board' : 'Tableau',
+      mobileLabel: isEn ? 'Board' : 'Tableau',
       icon: Calculator,
     },
     {
       id: 'classe',
-      label: 'Classe & Devoirs',
-      mobileLabel: 'Classe',
+      label: isEn ? 'Class & Homework' : 'Classe & Devoirs',
+      mobileLabel: isEn ? 'Class' : 'Classe',
       icon: Users,
     },
     {
       id: 'journal',
-      label: 'Journal',
-      mobileLabel: 'Journal',
+      label: isEn ? 'Planner' : 'Journal',
+      mobileLabel: isEn ? 'Planner' : 'Journal',
       icon: CalendarDays,
     },
     {
       id: 'rituels',
-      label: 'Rituels',
-      mobileLabel: 'Rituels',
+      label: isEn ? 'Rituals' : 'Rituels',
+      mobileLabel: isEn ? 'Rituals' : 'Rituels',
       icon: Sparkles,
     },
   ];
@@ -492,20 +552,20 @@ export default function App() {
   }[] = [
     {
       id: 'fractions',
-      label: 'Fractions visuelles',
-      cycle: 'CM1–CM2',
+      label: isEn ? 'Visual Fractions' : 'Fractions visuelles',
+      cycle: isEn ? 'Grades 4–5' : 'CM1–CM2',
       icon: Calculator,
     },
     {
       id: 'horloge',
-      label: 'Horloge & Durées',
-      cycle: 'CE1–CM1',
+      label: isEn ? 'Clock & Elapsed Time' : 'Horloge & Durées',
+      cycle: isEn ? 'Grades 2–4' : 'CE1–CM1',
       icon: Clock,
     },
     {
       id: 'droite',
-      label: 'Droite graduée',
-      cycle: 'CP–CE2',
+      label: isEn ? 'Number Line' : 'Droite graduée',
+      cycle: isEn ? 'Grades 1–3' : 'CP–CE2',
       icon: BookOpenCheck,
     },
   ];
@@ -520,24 +580,25 @@ export default function App() {
 
   const backPage = mobileBackTarget();
   const activeKidTitle =
-    kidNavItems.find((item) => item.id === kidPage)?.mobileLabel ?? 'Accueil';
+    kidNavItems.find((item) => item.id === kidPage)?.mobileLabel ??
+    (isEn ? 'Home' : 'Accueil');
   const activeTeacherTitle =
     teacherNavItems.find((item) => item.id === teacherSection)?.mobileLabel ??
-    'Tableau';
+    (isEn ? 'Board' : 'Tableau');
 
   return (
     <div
-      className={`min-h-screen flex flex-col text-slate-900 ${
+      className={`min-h-screen flex flex-col text-slate-900 dark:text-slate-100 transition-colors ${
         mode === 'kids'
-          ? 'bg-gradient-to-br from-pink-50/70 via-white to-sky-50/70'
-          : 'bg-slate-50'
+          ? 'bg-gradient-to-br from-pink-50/70 via-white to-sky-50/70 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950'
+          : 'bg-slate-50 dark:bg-slate-950'
       }`}
     >
       {/* Android Top App Bar (Mobile) & 3-Zone Top Bar (Desktop) */}
-      <header className="md:sticky md:top-0 z-30 bg-white/95 backdrop-blur-md border-b border-pink-200/80">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-2 md:gap-6">
+      <header className="md:sticky md:top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-pink-200/80 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-2 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-1.5 sm:gap-3 md:gap-5">
           {/* Zone 1: Back Arrow on mobile subpages + Brand wordmark */}
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1 min-w-0 shrink">
             {backPage && (
               <button
                 type="button"
@@ -545,10 +606,10 @@ export default function App() {
                   setKidPage(backPage);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                aria-label="Page précédente"
-                className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-slate-700 hover:bg-pink-50 active:scale-95 transition-transform cursor-pointer shrink-0"
+                aria-label={isEn ? 'Previous page' : 'Page précédente'}
+                className="md:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-800 active:scale-95 transition-transform cursor-pointer shrink-0"
               >
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="w-4 h-4" />
               </button>
             )}
             <button
@@ -557,18 +618,20 @@ export default function App() {
                 setMode('kids');
                 setKidPage('accueil');
               }}
-              className="flex items-center gap-2 font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer min-w-0"
+              className="flex items-center gap-1.5 sm:gap-2 font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer min-w-0"
             >
-              <img
-                src="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
-                alt="Logo Passale"
-                className="w-8 h-8 object-contain mix-blend-multiply shrink-0"
-              />
-              <span className="hidden md:inline">
-                <span className="text-sky-600">Pas</span>
-                <span className="text-pink-600">sale</span>
+              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg dark:bg-white/95 dark:p-0.5 flex items-center justify-center shrink-0">
+                <img
+                  src="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
+                  alt="Logo Passale"
+                  className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
+                />
               </span>
-              <span className="md:hidden truncate max-w-[115px] text-sm">
+              <span className="hidden md:inline">
+                <span className="text-sky-600 dark:text-sky-400">Pas</span>
+                <span className="text-pink-600 dark:text-pink-400">sale</span>
+              </span>
+              <span className="md:hidden truncate max-w-[68px] text-xs font-bold">
                 {mode === 'kids'
                   ? activeKidTitle
                   : mode === 'parent'
@@ -580,16 +643,16 @@ export default function App() {
 
           {/* Zone 2 (Desktop): Context-aware navigation links */}
           <nav
-            aria-label="Navigation principale"
-            className="hidden md:flex items-center gap-6 text-sm font-semibold"
+            aria-label={isEn ? 'Main navigation' : 'Navigation principale'}
+            className="hidden md:flex items-center gap-5 text-sm font-semibold"
           >
             {mode === 'kids' &&
               kidNavItems.map((item, idx) => {
                 const isActive = kidPage === item.id;
                 const activeBorder =
                   idx % 2 === 0
-                    ? 'border-pink-600 text-pink-700'
-                    : 'border-sky-600 text-sky-700';
+                    ? 'border-pink-600 text-pink-700 dark:border-pink-400 dark:text-pink-300'
+                    : 'border-sky-600 text-sky-700 dark:border-sky-400 dark:text-sky-300';
                 return (
                   <button
                     key={item.id}
@@ -601,7 +664,7 @@ export default function App() {
                     className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 cursor-pointer ${
                       isActive
                         ? activeBorder
-                        : 'text-slate-600 border-transparent hover:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     {item.label}
@@ -619,8 +682,8 @@ export default function App() {
                     onClick={() => setTeacherSection(item.id)}
                     className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 cursor-pointer ${
                       isActive
-                        ? 'text-slate-900 border-sky-600'
-                        : 'text-slate-600 border-transparent hover:text-slate-900'
+                        ? 'text-slate-900 dark:text-white border-sky-600 dark:border-sky-400'
+                        : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-slate-100'
                     }`}
                   >
                     {item.label}
@@ -629,71 +692,128 @@ export default function App() {
               })}
 
             {mode === 'parent' && (
-              <span className="text-sm font-semibold text-pink-700">
-                Suivi familial, devoirs &amp; résultats en direct
+              <span className="text-sm font-semibold text-pink-700 dark:text-pink-300">
+                {isEn
+                  ? 'Family tracking, homework & live scores'
+                  : 'Suivi familial, devoirs & résultats en direct'}
               </span>
             )}
           </nav>
 
-          {/* Zone 3: 3-Space Segmented Switcher (Enfants | Parents | Profs) */}
-          <div
-            role="group"
-            aria-label="Choisir l'espace"
-            className="flex items-center gap-1 p-1 bg-slate-100 border border-slate-200 rounded-full shrink-0"
-          >
+          {/* Zone 3: Install App, Language (FR/EN), Theme (Light/Dark), and 3-Space Mode Switcher */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <PWAInstallButton />
+
+            {/* Language Toggle (FR / EN) */}
             <button
               type="button"
-              onClick={() => {
-                setMode('kids');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                mode === 'kids'
-                  ? 'bg-gradient-to-r from-pink-600 to-sky-600 text-white shadow-sm'
-                  : 'text-slate-700 hover:text-slate-900'
-              }`}
+              onClick={toggleLang}
+              aria-label={
+                isEn ? 'Switch language to French' : 'Passer la langue en anglais'
+              }
+              title={isEn ? 'Français / English' : 'Français / English'}
+              className="min-h-[34px] sm:min-h-[38px] px-2 sm:px-2.5 py-1 text-[11px] font-bold rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Enfants
+              <span className={lang === 'fr' ? 'text-pink-600 dark:text-pink-400' : 'opacity-60'}>
+                FR
+              </span>
+              <span className="mx-0.5 opacity-40">/</span>
+              <span className={lang === 'en' ? 'text-sky-600 dark:text-sky-400' : 'opacity-60'}>
+                EN
+              </span>
             </button>
 
+            {/* Theme Toggle (Light / Dark) */}
             <button
               type="button"
-              onClick={() => {
-                setMode('parent');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`relative inline-flex items-center gap-1 min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                mode === 'parent'
-                  ? 'bg-pink-600 text-white shadow-sm'
-                  : 'text-slate-700 hover:text-slate-900'
-              }`}
+              onClick={toggleTheme}
+              aria-label={
+                theme === 'dark'
+                  ? isEn
+                    ? 'Switch to light mode'
+                    : 'Passer en mode clair'
+                  : isEn
+                    ? 'Switch to dark mode'
+                    : 'Passer en mode sombre'
+              }
+              title={
+                theme === 'dark'
+                  ? isEn
+                    ? 'Light mode'
+                    : 'Mode clair'
+                  : isEn
+                    ? 'Dark mode'
+                    : 'Mode sombre'
+              }
+              className="min-w-[34px] min-h-[34px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-all shrink-0 cursor-pointer"
             >
-              <HeartHandshake className="w-3.5 h-3.5 hidden sm:inline shrink-0" />
-              <span>Parents</span>
-              {incomingCallAlert && (
-                <span
-                  className="w-2 h-2 rounded-full bg-amber-400 ring-2 ring-white"
-                  aria-label="Nouveau devoir reçu"
-                />
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMode('teacher');
-                setTeacherSection('classe');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className={`inline-flex items-center gap-1 min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                mode === 'teacher'
-                  ? 'bg-sky-700 text-white shadow-sm'
-                  : 'text-slate-700 hover:text-slate-900'
-              }`}
+            {/* Mode Switcher */}
+            <div
+              role="group"
+              aria-label={isEn ? 'Choose space' : "Choisir l'espace"}
+              className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shrink-0"
             >
-              <GraduationCap className="w-3.5 h-3.5 hidden sm:inline shrink-0" />
-              <span>Profs</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('kids');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`min-h-[32px] sm:min-h-[36px] px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  mode === 'kids'
+                    ? 'bg-gradient-to-r from-pink-600 to-sky-600 text-white shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {isEn ? 'Kids' : 'Enfants'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('parent');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`relative inline-flex items-center gap-1 min-h-[32px] sm:min-h-[36px] px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  mode === 'parent'
+                    ? 'bg-pink-600 text-white shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <HeartHandshake className="w-3.5 h-3.5 hidden lg:inline shrink-0" />
+                <span>Parents</span>
+                {incomingCallAlert && (
+                  <span
+                    className="w-2 h-2 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900"
+                    aria-label={isEn ? 'New homework alert' : 'Nouveau devoir reçu'}
+                  />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('teacher');
+                  setTeacherSection('classe');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`inline-flex items-center gap-1 min-h-[32px] sm:min-h-[36px] px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  mode === 'teacher'
+                    ? 'bg-sky-700 text-white shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <GraduationCap className="w-3.5 h-3.5 hidden lg:inline shrink-0" />
+                <span>{isEn ? 'Pro' : 'Profs'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -703,14 +823,14 @@ export default function App() {
         {authError && (
           <div
             role="alert"
-            className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3 text-sm font-semibold text-amber-900"
+            className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 flex items-center justify-between gap-3 text-sm font-semibold text-amber-900 dark:text-amber-200"
           >
             <span>{authError}</span>
             <button
               type="button"
               onClick={() => setAuthError(null)}
-              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-amber-100 cursor-pointer"
-              aria-label="Fermer le message"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/60 cursor-pointer"
+              aria-label={isEn ? 'Close message' : 'Fermer le message'}
             >
               <X className="w-4 h-4" />
             </button>
@@ -721,8 +841,12 @@ export default function App() {
         {incomingCallAlert && linkedStudent && (
           <section
             role="status"
-            aria-label="Appel en direct : nouveau devoir envoyé"
-            className="bg-gradient-to-r from-pink-600 via-pink-500 to-sky-600 text-white rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-white flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+            aria-label={
+              isEn
+                ? 'Live call: new homework sent'
+                : 'Appel en direct : nouveau devoir envoyé'
+            }
+            className="bg-gradient-to-r from-pink-600 via-pink-500 to-sky-600 text-white rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-white dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
           >
             <div className="flex items-start gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0 animate-pulse">
@@ -732,7 +856,9 @@ export default function App() {
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pink-100">
                   <BellRing className="w-3.5 h-3.5" />
                   <span>
-                    Appel Passale pour {linkedStudent.firstName} · Devoir envoyé
+                    {isEn
+                      ? `Passale Call for ${linkedStudent.firstName} · Homework sent`
+                      : `Appel Passale pour ${linkedStudent.firstName} · Devoir envoyé`}
                   </span>
                 </div>
                 <h2 className="font-display text-lg sm:text-xl font-bold leading-snug">
@@ -749,13 +875,16 @@ export default function App() {
                 type="button"
                 onClick={() =>
                   speakCallNotification(
-                    `Appel Passale pour ${linkedStudent.firstName}. ${incomingCallAlert.message}`
+                    isEn
+                      ? `Passale Call for ${linkedStudent.firstName}. ${incomingCallAlert.message}`
+                      : `Appel Passale pour ${linkedStudent.firstName}. ${incomingCallAlert.message}`,
+                    lang
                   )
                 }
                 className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/20 hover:bg-white/30 text-white cursor-pointer"
               >
                 <Volume2 className="w-4 h-4" />
-                <span>Écouter l’appel</span>
+                <span>{isEn ? 'Listen to call' : 'Écouter l’appel'}</span>
               </button>
 
               {matchedHomeworkForCall && (
@@ -765,14 +894,16 @@ export default function App() {
                   className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl bg-white text-pink-700 hover:bg-pink-50 active:scale-[0.98] cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  <span>Faire le devoir maintenant</span>
+                  <span>
+                    {isEn ? 'Start homework now' : 'Faire le devoir maintenant'}
+                  </span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={() => handleDismissAlert(incomingCallAlert.id)}
-                aria-label="Fermer l'alerte"
+                aria-label={isEn ? 'Dismiss alert' : "Fermer l'alerte"}
                 className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -814,17 +945,20 @@ export default function App() {
             {teacherSection === 'tableau' && (
               <section className="space-y-6">
                 <div>
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                    Outils interactifs pour le tableau
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
+                    {isEn
+                      ? 'Interactive Classroom Board Tools'
+                      : 'Outils interactifs pour le tableau'}
                   </h1>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Manipulez les fractions, l’horloge et le calcul mental en
-                    direct avec vos élèves (CP à CM2).
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                    {isEn
+                      ? 'Demonstrate fractions, time telling, and mental math live with your Grades 1–5 pupils.'
+                      : 'Manipulez les fractions, l’horloge et le calcul mental en direct avec vos élèves (CP à CM2).'}
                   </p>
                 </div>
 
                 <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl w-fit">
+                  <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-xl w-fit">
                     {tools.map((tool) => {
                       const Icon = tool.icon;
                       const active = activeTool === tool.id;
@@ -835,13 +969,13 @@ export default function App() {
                           onClick={() => setActiveTool(tool.id)}
                           className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             active
-                              ? 'bg-white text-slate-900 shadow-sm'
-                              : 'text-slate-600 hover:text-slate-900'
+                              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
-                          <Icon className="w-4 h-4 text-sky-600 shrink-0" />
+                          <Icon className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                           <span>{tool.label}</span>
-                          <span className="text-xs font-normal text-slate-500 hidden sm:inline">
+                          <span className="text-xs font-normal text-slate-500 dark:text-slate-400 hidden sm:inline">
                             · {tool.cycle}
                           </span>
                         </button>
@@ -950,32 +1084,69 @@ export default function App() {
             )}
           </>
         )}
+
+        {(mode === 'parent' || mode === 'teacher') && (
+          <div className="md:hidden pt-2 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <button
+              type="button"
+              onClick={() => setStoreModalTab('privacy')}
+              className="underline-offset-4 hover:underline cursor-pointer"
+            >
+              {isEn ? 'Privacy Policy' : 'Confidentialité'}
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => setStoreModalTab('stores')}
+              className="underline-offset-4 hover:underline cursor-pointer"
+            >
+              {isEn ? 'App Store & Google Play' : 'Publier sur Stores'}
+            </button>
+          </div>
+        )}
       </main>
 
       {/* Desktop Quiet Footer */}
-      <footer className="hidden md:block border-t border-pink-200/60 bg-white/90 mt-auto">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+      <footer className="hidden md:block border-t border-pink-200/60 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 mt-auto">
+        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
-            <img
-              src="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
-              alt="Logo Passale"
-              className="w-5 h-5 object-contain mix-blend-multiply"
-            />
+            <span className="w-5 h-5 rounded dark:bg-white/95 dark:p-0.5 flex items-center justify-center">
+              <img
+                src="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
+                alt="Logo Passale"
+                className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
+              />
+            </span>
             <span>
-              Passale · Application éducative pour la maternelle et le primaire
+              {isEn
+                ? 'Passale · Educational app for preschool and primary learning'
+                : 'Passale · Application éducative pour la maternelle et le primaire'}
             </span>
           </div>
-          <span>
-            Progression, grande liste des classes et devoirs synchronisés en
-            direct.
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setStoreModalTab('privacy')}
+              className="hover:text-slate-900 dark:hover:text-white underline-offset-4 hover:underline cursor-pointer"
+            >
+              {isEn ? 'Privacy Policy' : 'Confidentialité'}
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => setStoreModalTab('stores')}
+              className="hover:text-slate-900 dark:hover:text-white underline-offset-4 hover:underline cursor-pointer"
+            >
+              {isEn ? 'App Store & Google Play' : 'Publier sur Stores'}
+            </button>
+          </div>
         </div>
       </footer>
 
       {/* ANDROID MATERIAL 3 FIXED BOTTOM NAVIGATION BAR (Mobile & Touch Thumb Zone) */}
       <nav
-        aria-label="Barre de navigation Android"
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-pink-200/80 grid items-center px-1 ${
+        aria-label={isEn ? 'Android navigation bar' : 'Barre de navigation Android'}
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-pink-200/80 dark:border-slate-800 grid items-center px-1 ${
           mode === 'parent' ? 'grid-cols-3' : 'grid-cols-4'
         }`}
       >
@@ -998,9 +1169,9 @@ export default function App() {
                   className={`w-14 h-7 rounded-full flex items-center justify-center transition-colors ${
                     isActive
                       ? isPink
-                        ? 'bg-pink-100 text-pink-700'
-                        : 'bg-sky-100 text-sky-700'
-                      : 'text-slate-500'
+                        ? 'bg-pink-100 dark:bg-pink-950/70 text-pink-700 dark:text-pink-300'
+                        : 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   <Icon
@@ -1012,9 +1183,9 @@ export default function App() {
                   className={`text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap ${
                     isActive
                       ? isPink
-                        ? 'text-pink-800'
-                        : 'text-sky-800'
-                      : 'text-slate-600'
+                        ? 'text-pink-800 dark:text-pink-300'
+                        : 'text-sky-800 dark:text-sky-300'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {item.mobileLabel}
@@ -1039,7 +1210,9 @@ export default function App() {
               >
                 <span
                   className={`w-14 h-7 rounded-full flex items-center justify-center transition-colors ${
-                    isActive ? 'bg-sky-100 text-sky-800' : 'text-slate-500'
+                    isActive
+                      ? 'bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   <Icon
@@ -1049,7 +1222,9 @@ export default function App() {
                 </span>
                 <span
                   className={`text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap ${
-                    isActive ? 'text-sky-900' : 'text-slate-600'
+                    isActive
+                      ? 'text-sky-900 dark:text-sky-200'
+                      : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {item.mobileLabel}
@@ -1065,10 +1240,10 @@ export default function App() {
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
             >
-              <span className="w-14 h-7 rounded-full flex items-center justify-center bg-pink-100 text-pink-700">
+              <span className="w-14 h-7 rounded-full flex items-center justify-center bg-pink-100 dark:bg-pink-950/70 text-pink-700 dark:text-pink-300">
                 <HeartHandshake className="w-[21px] h-[21px]" strokeWidth={2.4} />
               </span>
-              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-pink-800">
+              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-pink-800 dark:text-pink-300">
                 Parents
               </span>
             </button>
@@ -1082,11 +1257,11 @@ export default function App() {
               }}
               className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
             >
-              <span className="w-14 h-7 rounded-full flex items-center justify-center text-slate-500">
+              <span className="w-14 h-7 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400">
                 <BookOpen className="w-[21px] h-[21px]" strokeWidth={1.9} />
               </span>
-              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-slate-600">
-                Étudier
+              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                {isEn ? 'Study' : 'Étudier'}
               </span>
             </button>
 
@@ -1099,16 +1274,24 @@ export default function App() {
               }}
               className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
             >
-              <span className="w-14 h-7 rounded-full flex items-center justify-center text-slate-500">
+              <span className="w-14 h-7 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400">
                 <PlayCircle className="w-[21px] h-[21px]" strokeWidth={1.9} />
               </span>
-              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-slate-600">
+              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
                 Quiz
               </span>
             </button>
           </>
         )}
       </nav>
+
+      <OfflineIndicator />
+
+      <PrivacyAndStoreModal
+        open={storeModalTab !== null}
+        initialTab={storeModalTab ?? 'privacy'}
+        onClose={() => setStoreModalTab(null)}
+      />
     </div>
   );
 }

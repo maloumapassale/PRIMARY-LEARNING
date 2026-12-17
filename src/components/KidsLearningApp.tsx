@@ -13,24 +13,26 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAppPreferences } from '../contexts/AppPreferencesContext';
 import {
   DIFFICULTY_ORDER,
   DifficultyLevel,
   DomainId,
   DomainQuizQuestion,
-  MATERNELLE_DOMAINS,
   QuizOption,
 } from '../data/maternelleDomains';
+import { getLocalizedDomains } from '../data/maternelleDomainsEn';
 import { HomeworkAssignmentRecord, KidPage } from '../types/education';
+import { playHappyChime, speakKidVoice } from '../utils/kidAudio';
 import { FlowerBlossom, FlowerGarland } from './GardenDecor';
 import { ResilientImage } from './ResilientImage';
 
 const WELCOME_SCENE_IMG =
-  '/src/assets/images/accueil_enfants_maternelle_1797434579477.jpg';
-const GIRL_PORTRAIT_IMG =
-  '/src/assets/images/fille_accueil_maternelle_1797434580004.jpg';
-const BOY_PORTRAIT_IMG =
-  '/src/assets/images/garcon_accueil_maternelle_1797434582197.jpg';
+  '/src/assets/images/welcome_truck_scene_1797499810354.jpg';
+const TRUCK_PORTRAIT_IMG =
+  '/src/assets/images/talking_truck_avatar_1797499810505.jpg';
+const PILOT_PORTRAIT_IMG =
+  '/src/assets/images/boy_driver_avatar_1797499810058.jpg';
 
 const PROGRESS_STORAGE_KEY = 'atelier_savoir_maternelle_duolingo_v1';
 
@@ -68,61 +70,6 @@ function createInitialProgress(): DomainProgressMap {
       expert: { unlocked: false, completed: false, bestScore: 0 },
     },
   };
-}
-
-function speakText(
-  text: string,
-  enabled = true,
-  lang: 'fr-FR' | 'en-US' = 'fr-FR'
-) {
-  if (
-    !enabled ||
-    typeof window === 'undefined' ||
-    !('speechSynthesis' in window)
-  ) {
-    return;
-  }
-  try {
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang;
-    utter.rate = lang === 'en-US' ? 0.86 : 0.94;
-    utter.pitch = 1.08;
-    window.speechSynthesis.speak(utter);
-  } catch {
-    // Ignore if speech synthesis is blocked
-  }
-}
-
-function playHappyChime(isSuccess: boolean, enabled: boolean) {
-  if (!enabled || typeof window === 'undefined') return;
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const notes = isSuccess
-      ? [523.25, 659.25, 783.99, 1046.5]
-      : [440, 523.25];
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      const start = ctx.currentTime + idx * 0.09;
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.exponentialRampToValueAtTime(0.09, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.26);
-    });
-  } catch {
-    // Ignore audio context restrictions
-  }
 }
 
 function PromptIllustration({
@@ -200,13 +147,13 @@ function PromptIllustration({
 
   if (type === 'add2plus3') {
     return (
-      <div className="flex items-center gap-2 shrink-0 bg-pink-50 border border-pink-200 rounded-xl px-3 py-2">
+      <div className="flex items-center gap-2 shrink-0 bg-pink-50 dark:bg-pink-950/40 border border-pink-200 dark:border-pink-800 rounded-xl px-3 py-2">
         <div className="flex gap-1">
           {[0, 1].map((i) => (
             <span key={i} className="w-6 h-6 rounded-full bg-pink-500 border border-pink-700 inline-block" />
           ))}
         </div>
-        <span className="font-mono-tabular font-bold text-lg text-slate-900">+</span>
+        <span className="font-mono-tabular font-bold text-lg text-slate-900 dark:text-slate-100">+</span>
         <div className="flex gap-1">
           {[0, 1, 2].map((i) => (
             <span key={i} className="w-6 h-6 rounded-full bg-sky-500 border border-sky-700 inline-block" />
@@ -286,7 +233,7 @@ function PromptIllustration({
 
   if (type === 'letterA') {
     return (
-      <div className="w-20 h-20 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center font-display text-4xl font-bold text-pink-700 shrink-0">
+      <div className="w-20 h-20 rounded-2xl bg-pink-50 dark:bg-pink-950/60 border border-pink-200 dark:border-pink-800 flex items-center justify-center font-display text-4xl font-bold text-pink-700 dark:text-pink-300 shrink-0">
         A
       </div>
     );
@@ -312,7 +259,7 @@ function OptionVisual({ option }: { option: QuizOption }) {
   if (option.visualType === 'color') {
     return (
       <span
-        className="w-12 h-12 rounded-xl border-2 border-slate-200 shrink-0"
+        className="w-12 h-12 rounded-xl border-2 border-slate-200 dark:border-slate-700 shrink-0"
         style={{ backgroundColor: option.visualValue.trim() }}
       />
     );
@@ -320,7 +267,7 @@ function OptionVisual({ option }: { option: QuizOption }) {
 
   if (option.visualType === 'number') {
     return (
-      <span className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 font-mono-tabular text-xl font-bold text-sky-700 flex items-center justify-center shrink-0">
+      <span className="w-12 h-12 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 font-mono-tabular text-xl font-bold text-sky-700 dark:text-sky-300 flex items-center justify-center shrink-0">
         {option.visualValue}
       </span>
     );
@@ -328,7 +275,7 @@ function OptionVisual({ option }: { option: QuizOption }) {
 
   if (option.visualType === 'letter' || option.visualType === 'word') {
     return (
-      <span className="w-12 h-12 rounded-xl bg-pink-50 border border-pink-200 font-display text-lg font-bold text-pink-800 flex items-center justify-center shrink-0">
+      <span className="w-12 h-12 rounded-xl bg-pink-50 dark:bg-pink-950/60 border border-pink-200 dark:border-pink-800 font-display text-lg font-bold text-pink-800 dark:text-pink-300 flex items-center justify-center shrink-0">
         {option.visualValue}
       </span>
     );
@@ -448,6 +395,12 @@ interface KidsLearningAppProps {
   onClearHomework?: () => void;
 }
 
+const SECTION_CLASSES = [
+  { key: 'Petite Section', fr: 'Petite Section', en: 'Nursery' },
+  { key: 'Moyenne Section', fr: 'Moyenne Section', en: 'Pre-K' },
+  { key: 'Grande Section', fr: 'Grande Section', en: 'Kindergarten' },
+] as const;
+
 export function KidsLearningApp({
   page,
   onNavigatePage,
@@ -456,6 +409,11 @@ export function KidsLearningApp({
   onHomeworkCompleted,
   onClearHomework,
 }: KidsLearningAppProps) {
+  const { lang } = useAppPreferences();
+  const isEn = lang === 'en';
+  const speechLang = isEn ? 'en-US' : 'fr-FR';
+  const domains = getLocalizedDomains(lang);
+
   const [childName, setChildName] = useState(linkedStudentName || '');
   const [homeworkSentStatus, setHomeworkSentStatus] = useState<
     'idle' | 'sending' | 'sent'
@@ -463,9 +421,9 @@ export function KidsLearningApp({
   const [sectionClass, setSectionClass] = useState<
     'Petite Section' | 'Moyenne Section' | 'Grande Section'
   >('Petite Section');
-  const [greetingBanner, setGreetingBanner] = useState(
-    'Bonjour les copains ! Viens découvrir les fleurs, les jeux et les quiz avec Camille en rose et Léo en bleu !'
-  );
+  const [greetingSpeaker, setGreetingSpeaker] = useState<
+    'intro' | 'girl' | 'boy'
+  >('intro');
 
   // Persistent Duolingo-style Progression
   const [progress, setProgress] = useState<DomainProgressMap>(() => {
@@ -506,13 +464,32 @@ export function KidsLearningApp({
     }
   }, [progress]);
 
+  // Prime speech synthesis voices for young girl & young boy child voices
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.getVoices();
+    const handleVoicesChanged = () => {
+      window.speechSynthesis.getVoices();
+    };
+    window.speechSynthesis.addEventListener?.(
+      'voiceschanged',
+      handleVoicesChanged
+    );
+    return () => {
+      window.speechSynthesis.removeEventListener?.(
+        'voiceschanged',
+        handleVoicesChanged
+      );
+    };
+  }, []);
+
   // Preload and decode all domain & character illustrations on boot for instant page switching
   useEffect(() => {
     const urls = [
       WELCOME_SCENE_IMG,
-      GIRL_PORTRAIT_IMG,
-      BOY_PORTRAIT_IMG,
-      ...MATERNELLE_DOMAINS.map((d) => d.imageUrl),
+      TRUCK_PORTRAIT_IMG,
+      PILOT_PORTRAIT_IMG,
+      ...domains.map((d) => d.imageUrl),
     ];
     urls.forEach((url) => {
       const img = new Image();
@@ -524,7 +501,7 @@ export function KidsLearningApp({
         });
       }
     });
-  }, []);
+  }, [domains]);
 
   // Sync active homework into domain, level, and child name
   useEffect(() => {
@@ -538,8 +515,7 @@ export function KidsLearningApp({
     setSelectedDomainId(activeHomework.domainId);
     setSelectedLevel(activeHomework.level);
     const dom =
-      MATERNELLE_DOMAINS.find((d) => d.id === activeHomework.domainId) ??
-      MATERNELLE_DOMAINS[0];
+      domains.find((d) => d.id === activeHomework.domainId) ?? domains[0];
     setActiveCardId(dom.levels[activeHomework.level].cards[0]?.id ?? '');
     setHomeworkSentStatus('idle');
     setQuizFinished(false);
@@ -547,11 +523,10 @@ export function KidsLearningApp({
     setSelectedOptionId(null);
     setShowCelebrationClip(false);
     setScore(0);
-  }, [activeHomework]);
+  }, [activeHomework, domains]);
 
   const activeDomain =
-    MATERNELLE_DOMAINS.find((d) => d.id === selectedDomainId) ??
-    MATERNELLE_DOMAINS[0];
+    domains.find((d) => d.id === selectedDomainId) ?? domains[0];
   const activeLevelContent = activeDomain.levels[selectedLevel];
   const domainQuestions = activeLevelContent.questions;
   const currentQuestion = domainQuestions[currentIndex] ?? domainQuestions[0];
@@ -560,7 +535,7 @@ export function KidsLearningApp({
   const isCorrect =
     hasAnswered && selectedOptionId === currentQuestion.correctOptionId;
 
-  const totalStars = MATERNELLE_DOMAINS.reduce(
+  const totalStars = domains.reduce(
     (sum, d) =>
       sum +
       DIFFICULTY_ORDER.reduce(
@@ -569,12 +544,29 @@ export function KidsLearningApp({
       ),
     0
   );
-  const completedLevelsCount = MATERNELLE_DOMAINS.reduce(
+  const completedLevelsCount = domains.reduce(
     (sum, d) =>
       sum +
       DIFFICULTY_ORDER.filter((lv) => progress[d.id]?.[lv]?.completed).length,
     0
   );
+
+  const greetingBanner = (() => {
+    const prenom = childName.trim() ? ` ${childName.trim()}` : '';
+    if (greetingSpeaker === 'girl') {
+      return isEn
+        ? `Vroom! Hi${prenom}! I am Bolide the floral truck! Tap any subject with me to learn!`
+        : `Vroum ! Coucou${prenom} ! Moi c’est Bolide le bolide fleuri ! Touche une matière avec moi pour apprendre !`;
+    }
+    if (greetingSpeaker === 'boy') {
+      return isEn
+        ? `Hey${prenom}! I am Sami, Bolide’s friend and driver! Let’s study and play the video quiz!`
+        : `Salut${prenom} ! Moi c’est Sami, le pilote ami de Bolide ! On part étudier et jouer au quiz vidéo !`;
+    }
+    return isEn
+      ? 'Vroom and hello friends! Come learn with Bolide the floral truck and his buddy Sami!'
+      : 'Vroum et bonjour les copains ! Viens apprendre avec Bolide le bolide fleuri et son ami Sami le pilote !';
+  })();
 
   const clearPendingAdvance = useCallback(() => {
     if (advanceTimerRef.current !== null) {
@@ -599,9 +591,7 @@ export function KidsLearningApp({
 
   // Page 2 -> Page 3 when clicking a domain block
   const handleSelectDomainAndStudy = (domainId: DomainId) => {
-    const nextDomain =
-      MATERNELLE_DOMAINS.find((d) => d.id === domainId) ??
-      MATERNELLE_DOMAINS[0];
+    const nextDomain = domains.find((d) => d.id === domainId) ?? domains[0];
 
     const domProg = progress[domainId];
     let targetLevel: DifficultyLevel = 'simple';
@@ -619,9 +609,13 @@ export function KidsLearningApp({
 
     onNavigatePage('etude');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    speakText(
-      `Bienvenue dans ${nextDomain.title}, niveau ${nextDomain.levels[targetLevel].label}.`,
-      soundEnabled
+    speakKidVoice(
+      isEn
+        ? `Welcome to ${nextDomain.title}, ${nextDomain.levels[targetLevel].label} level.`
+        : `Bienvenue dans ${nextDomain.title}, niveau ${nextDomain.levels[targetLevel].label}.`,
+      soundEnabled,
+      speechLang,
+      'girl'
     );
   };
 
@@ -632,9 +626,13 @@ export function KidsLearningApp({
     setSelectedLevel(level);
     setActiveCardId(activeDomain.levels[level].cards[0]?.id ?? '');
     resetQuizState();
-    speakText(
-      `Niveau ${activeDomain.levels[level].label} : ${activeDomain.levels[level].lessonTitle}`,
-      soundEnabled
+    speakKidVoice(
+      isEn
+        ? `${activeDomain.levels[level].label} level: ${activeDomain.levels[level].lessonTitle}`
+        : `Niveau ${activeDomain.levels[level].label} : ${activeDomain.levels[level].lessonTitle}`,
+      soundEnabled,
+      speechLang,
+      'boy'
     );
   };
 
@@ -643,9 +641,13 @@ export function KidsLearningApp({
     onNavigatePage('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const firstQ = domainQuestions[0];
-    speakText(
-      `Quiz ${activeDomain.title}, niveau ${activeLevelContent.label} ! ${firstQ.speakerName} commence : ${firstQ.question}`,
-      soundEnabled
+    speakKidVoice(
+      isEn
+        ? `${activeDomain.title} Quiz, ${activeLevelContent.label} level! ${firstQ.speakerName} starts: ${firstQ.question}`
+        : `Quiz ${activeDomain.title}, niveau ${activeLevelContent.label} ! ${firstQ.speakerName} commence : ${firstQ.question}`,
+      soundEnabled,
+      speechLang,
+      firstQ.speaker
     );
   };
 
@@ -703,13 +705,21 @@ export function KidsLearningApp({
             .then(() => setHomeworkSentStatus('sent'))
             .catch(() => setHomeworkSentStatus('idle'));
         }
-        speakText(
-          `Félicitations${
-            childName.trim() ? ` ${childName.trim()}` : ''
-          } ! Tu as obtenu ${finalScore} sur 5 au niveau ${
-            activeLevelContent.label
-          } !`,
-          soundEnabled
+        speakKidVoice(
+          isEn
+            ? `Congratulations${
+                childName.trim() ? ` ${childName.trim()}` : ''
+              }! You scored ${finalScore} out of 5 on ${
+                activeLevelContent.label
+              } level!`
+            : `Félicitations${
+                childName.trim() ? ` ${childName.trim()}` : ''
+              } ! Tu as obtenu ${finalScore} sur 5 au niveau ${
+                activeLevelContent.label
+              } !`,
+          soundEnabled,
+          speechLang,
+          'girl'
         );
         playHappyChime(true, soundEnabled);
       } else {
@@ -717,9 +727,13 @@ export function KidsLearningApp({
         setCurrentIndex(nextIdx);
         setSelectedOptionId(null);
         const nextQ = domainQuestions[nextIdx];
-        speakText(
-          `${nextQ.speakerName} te demande : ${nextQ.question}`,
-          soundEnabled
+        speakKidVoice(
+          isEn
+            ? `${nextQ.speakerName} asks you: ${nextQ.question}`
+            : `${nextQ.speakerName} te demande : ${nextQ.question}`,
+          soundEnabled,
+          speechLang,
+          nextQ.speaker
         );
       }
     },
@@ -734,17 +748,23 @@ export function KidsLearningApp({
       childName,
       activeLevelContent.label,
       soundEnabled,
+      isEn,
+      speechLang,
     ]
   );
 
   const handleGreet = (who: 'girl' | 'boy') => {
+    setGreetingSpeaker(who);
     const prenom = childName.trim() ? ` ${childName.trim()}` : '';
     const msg =
       who === 'girl'
-        ? `Coucou${prenom} ! Moi c’est Camille, en rose ! Viens choisir une matière fleurie avec moi !`
-        : `Salut${prenom} ! Moi c’est Léo, en bleu ! On va s’amuser à étudier et faire le quiz vidéo !`;
-    setGreetingBanner(msg);
-    speakText(msg, soundEnabled);
+        ? isEn
+          ? `Vroom! Hi${prenom}! I am Bolide the floral truck! Tap any subject with me to learn!`
+          : `Vroum ! Coucou${prenom} ! Moi c’est Bolide le bolide fleuri ! Touche une matière avec moi pour apprendre !`
+        : isEn
+          ? `Hey${prenom}! I am Sami, Bolide’s friend and driver! Let’s study and play the video quiz!`
+          : `Salut${prenom} ! Moi c’est Sami, le pilote ami de Bolide ! On part étudier et jouer au quiz vidéo !`;
+    speakKidVoice(msg, soundEnabled, speechLang, who);
   };
 
   const handleSelectAnswer = (optionId: string) => {
@@ -758,10 +778,20 @@ export function KidsLearningApp({
     if (right) {
       setScore(nextScore);
       playHappyChime(true, soundEnabled);
-      speakText(currentQuestion.successMessage, soundEnabled);
+      speakKidVoice(
+        currentQuestion.successMessage,
+        soundEnabled,
+        speechLang,
+        currentQuestion.speaker
+      );
     } else {
       playHappyChime(false, soundEnabled);
-      speakText(currentQuestion.retryHint, soundEnabled);
+      speakKidVoice(
+        currentQuestion.retryHint,
+        soundEnabled,
+        speechLang,
+        currentQuestion.speaker
+      );
     }
 
     if (autoAdvance) {
@@ -775,25 +805,29 @@ export function KidsLearningApp({
   const handleRestartQuiz = () => {
     resetQuizState();
     const firstQ = domainQuestions[0];
-    speakText(
-      `${firstQ.speakerName} commence : ${firstQ.question}`,
-      soundEnabled
+    speakKidVoice(
+      isEn
+        ? `${firstQ.speakerName} starts: ${firstQ.question}`
+        : `${firstQ.speakerName} commence : ${firstQ.question}`,
+      soundEnabled,
+      speechLang,
+      firstQ.speaker
     );
   };
 
   return (
     <div className="space-y-6 md:space-y-8 pb-6 md:pb-14">
       {activeHomework && (
-        <div className="bg-gradient-to-r from-pink-50 to-sky-50 border-2 border-pink-300 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-gradient-to-r from-pink-50 to-sky-50 dark:from-pink-950/50 dark:to-sky-950/50 border-2 border-pink-300 dark:border-pink-800 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="text-xs font-bold text-pink-700">
-              Devoir à la maison · {activeHomework.teacherName} (
-              {activeHomework.dueDateLabel})
+            <div className="text-xs font-bold text-pink-700 dark:text-pink-300">
+              {isEn ? 'Homework at home' : 'Devoir à la maison'} ·{' '}
+              {activeHomework.teacherName} ({activeHomework.dueDateLabel})
             </div>
-            <div className="font-display text-lg font-bold text-slate-900">
+            <div className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
               {activeHomework.title}
             </div>
-            <p className="text-xs sm:text-sm text-slate-700">
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
               {activeHomework.instructions}
             </p>
           </div>
@@ -801,42 +835,67 @@ export function KidsLearningApp({
             <button
               type="button"
               onClick={onClearHomework}
-              className="self-start sm:self-center min-h-[44px] px-4 py-2 text-xs font-semibold rounded-xl border border-pink-200 bg-white text-pink-900 cursor-pointer shrink-0"
+              className="self-start sm:self-center min-h-[44px] px-4 py-2 text-xs font-semibold rounded-xl border border-pink-200 dark:border-pink-800 bg-white dark:bg-slate-900 text-pink-900 dark:text-pink-200 cursor-pointer shrink-0"
             >
-              Quitter le devoir
+              {isEn ? 'Exit homework' : 'Quitter le devoir'}
             </button>
           )}
         </div>
       )}
 
       {/* ================================================================= */}
-      {/* PAGE 1 : ACCUEIL DES DEUX ENFANTS (ROSE POUR LA FILLE, BLEU GARÇON) */}
+      {/* PAGE 1 : WELCOME WITH BOLIDE & SAMI                               */}
       {/* ================================================================= */}
       {page === 'accueil' && (
         <section className="space-y-8">
-          <div className="bg-white/95 border-2 border-pink-200 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="bg-white/95 dark:bg-slate-900/95 border-2 border-pink-200 dark:border-slate-800 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-6">
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <FlowerBlossom variant="pink" className="w-6 h-6" />
                     <FlowerBlossom variant="blue" className="w-5 h-5" />
-                    <span className="text-xs font-semibold text-pink-800">
-                      Jardin d’accueil · Maternelle
+                    <span className="text-xs font-semibold text-pink-800 dark:text-pink-300">
+                      {isEn
+                        ? 'Welcome Garden · Preschool'
+                        : 'Jardin d’accueil · Maternelle'}
                     </span>
                   </div>
-                  <span className="font-mono-tabular text-xs font-bold text-sky-800">
-                    {totalStars} / 60 ★ · {completedLevelsCount} / 12 leçons
+                  <span className="font-mono-tabular text-xs font-bold text-sky-800 dark:text-sky-300">
+                    {totalStars} / 60 ★ · {completedLevelsCount} / 12{' '}
+                    {isEn ? 'lessons' : 'leçons'}
                   </span>
                 </div>
 
-                <h1 className="font-display text-3xl sm:text-5xl font-bold text-slate-900 leading-tight text-balance">
-                  Bienvenue !{' '}
-                  <span className="text-pink-600">Camille</span> et{' '}
-                  <span className="text-sky-600">Léo</span> t’attendent
+                <h1 className="font-display text-3xl sm:text-5xl font-bold text-slate-900 dark:text-slate-100 leading-tight text-balance">
+                  {isEn ? (
+                    <>
+                      Welcome!{' '}
+                      <span className="text-pink-600 dark:text-pink-400">
+                        Bolide
+                      </span>{' '}
+                      and{' '}
+                      <span className="text-sky-600 dark:text-sky-400">
+                        Sami
+                      </span>{' '}
+                      are waiting for you
+                    </>
+                  ) : (
+                    <>
+                      Bienvenue !{' '}
+                      <span className="text-pink-600 dark:text-pink-400">
+                        Bolide
+                      </span>{' '}
+                      et{' '}
+                      <span className="text-sky-600 dark:text-sky-400">
+                        Sami
+                      </span>{' '}
+                      t’attendent
+                    </>
+                  )}
                 </h1>
 
-                {/* Frameless Animated Children Portraits (Pink for Girl, Blue for Boy) */}
+                {/* Talking Red Car (Bolide - Girl Child Voice) & Boy Pilot (Sami - Boy Child Voice) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <button
                     type="button"
@@ -845,18 +904,24 @@ export function KidsLearningApp({
                   >
                     <div className="w-20 h-20 animate-kid-wave shrink-0">
                       <ResilientImage
-                        src={GIRL_PORTRAIT_IMG}
-                        alt="Camille en rose bouge et dit bonjour"
+                        src={TRUCK_PORTRAIT_IMG}
+                        alt={
+                          isEn
+                            ? 'Bolide the smiling red truck moves and speaks with a girl child voice'
+                            : "Bolide le camion rouge souriant bouge et parle avec sa voix d'enfant"
+                        }
                         priority="high"
-                        className="w-full h-full object-contain mix-blend-multiply"
+                        className="w-full h-full object-cover rounded-2xl shadow-sm"
                       />
                     </div>
                     <div className="text-left">
-                      <div className="font-display text-lg font-bold text-pink-700">
-                        Camille
+                      <div className="font-display text-lg font-bold text-pink-700 dark:text-pink-400">
+                        Bolide
                       </div>
-                      <div className="text-xs font-medium text-pink-900">
-                        Touche-moi pour écouter !
+                      <div className="text-xs font-medium text-pink-900 dark:text-pink-200">
+                        {isEn
+                          ? 'Little girl voice · Tap me!'
+                          : 'Voix de petite fille · Touche-moi !'}
                       </div>
                     </div>
                   </button>
@@ -868,18 +933,24 @@ export function KidsLearningApp({
                   >
                     <div className="w-20 h-20 animate-kid-float shrink-0">
                       <ResilientImage
-                        src={BOY_PORTRAIT_IMG}
-                        alt="Léo en bleu bouge et dit bonjour"
+                        src={PILOT_PORTRAIT_IMG}
+                        alt={
+                          isEn
+                            ? 'Sami the young pilot in blue moves and says hello'
+                            : 'Sami le petit pilote en bleu bouge et dit bonjour'
+                        }
                         priority="high"
-                        className="w-full h-full object-contain mix-blend-multiply"
+                        className="w-full h-full object-cover rounded-2xl shadow-sm"
                       />
                     </div>
                     <div className="text-left">
-                      <div className="font-display text-lg font-bold text-sky-700">
-                        Léo
+                      <div className="font-display text-lg font-bold text-sky-700 dark:text-sky-400">
+                        Sami
                       </div>
-                      <div className="text-xs font-medium text-sky-900">
-                        Touche-moi pour écouter !
+                      <div className="text-xs font-medium text-sky-900 dark:text-sky-200">
+                        {isEn
+                          ? 'Little boy voice · Tap me!'
+                          : 'Voix de petit garçon · Touche-moi !'}
                       </div>
                     </div>
                   </button>
@@ -891,40 +962,38 @@ export function KidsLearningApp({
                     type="text"
                     value={childName}
                     onChange={(e) => setChildName(e.target.value)}
-                    placeholder="Ton prénom (ex. : Maya)"
-                    aria-label="Ton prénom"
-                    className="min-h-[48px] px-4 py-2.5 text-sm rounded-2xl border-2 border-pink-200 bg-pink-50/40 text-slate-900 w-full sm:max-w-xs focus:bg-white focus:border-sky-400 focus:outline-none"
+                    placeholder={
+                      isEn ? 'Your first name (e.g. Maya)' : 'Ton prénom (ex. : Maya)'
+                    }
+                    aria-label={isEn ? 'Your first name' : 'Ton prénom'}
+                    className="min-h-[48px] px-4 py-2.5 text-sm rounded-2xl border-2 border-pink-200 dark:border-slate-700 bg-pink-50/40 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-full sm:max-w-xs focus:bg-white dark:focus:bg-slate-800 focus:border-sky-400 focus:outline-none"
                   />
                   <div
                     role="group"
-                    aria-label="Ta classe de maternelle"
-                    className="flex flex-wrap items-center gap-1.5 p-1.5 bg-sky-50 border border-sky-200 rounded-2xl w-full sm:w-fit"
+                    aria-label={
+                      isEn ? 'Your preschool class' : 'Ta classe de maternelle'
+                    }
+                    className="flex flex-wrap items-center gap-1.5 p-1.5 bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 rounded-2xl w-full sm:w-fit"
                   >
-                    {(
-                      [
-                        'Petite Section',
-                        'Moyenne Section',
-                        'Grande Section',
-                      ] as const
-                    ).map((fullLabel) => (
+                    {SECTION_CLASSES.map((sec) => (
                       <button
-                        key={fullLabel}
+                        key={sec.key}
                         type="button"
-                        onClick={() => setSectionClass(fullLabel)}
+                        onClick={() => setSectionClass(sec.key)}
                         className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap ${
-                          sectionClass === fullLabel
+                          sectionClass === sec.key
                             ? 'bg-sky-600 text-white'
-                            : 'text-sky-900 hover:bg-sky-100'
+                            : 'text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-slate-700'
                         }`}
                       >
-                        {fullLabel}
+                        {isEn ? sec.en : sec.fr}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-pink-50 to-sky-50 border border-pink-200/70">
-                  <p className="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">
+                <div className="p-4 rounded-2xl bg-gradient-to-r from-pink-50 to-sky-50 dark:from-pink-950/40 dark:to-sky-950/40 border border-pink-200/70 dark:border-slate-700">
+                  <p className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
                     « {greetingBanner} »
                   </p>
                 </div>
@@ -939,17 +1008,27 @@ export function KidsLearningApp({
                   }}
                   className="w-full sm:w-auto justify-center inline-flex items-center gap-3 min-h-[52px] px-6 py-4 text-base font-bold rounded-2xl bg-gradient-to-r from-pink-600 to-sky-600 text-white hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <span>Choisir une matière à étudier</span>
+                  <span>
+                    {isEn
+                      ? 'Choose a subject to study'
+                      : 'Choisir une matière à étudier'}
+                  </span>
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-6 min-h-[300px] bg-pink-50/40 overflow-hidden">
+            <div className="lg:col-span-6 min-h-[300px] bg-pink-50/40 dark:bg-slate-800 overflow-hidden">
               <ResilientImage
                 src={WELCOME_SCENE_IMG}
-                alt="Camille et Léo accueillent les enfants à la porte de la classe de maternelle"
-                fallbackTitle="Bienvenue à l'école maternelle"
+                alt={
+                  isEn
+                    ? 'Bolide the smiling red truck and his buddy Sami welcome children in the flower garden'
+                    : 'Bolide le bolide rouge souriant et son ami Sami accueillent les enfants au jardin fleuri'
+                }
+                fallbackTitle={
+                  isEn ? 'Welcome to Preschool' : "Bienvenue à l'école maternelle"
+                }
                 priority="high"
                 className="w-full h-full object-cover animate-video-pan"
               />
@@ -961,25 +1040,30 @@ export function KidsLearningApp({
       )}
 
       {/* ================================================================= */}
-      {/* PAGE 2 : LES DOMAINES D'ÉTUDE (FLEURS & IMAGES CONTEXTUELLES)     */}
+      {/* PAGE 2 : SUBJECT GARDEN                                           */}
       {/* ================================================================= */}
       {page === 'domaines' && (
         <section className="space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-white/95 border-2 border-sky-200 rounded-3xl p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-white/95 dark:bg-slate-900/95 border-2 border-sky-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <FlowerBlossom variant="pink" className="w-6 h-6" />
                 <FlowerBlossom variant="blue" className="w-6 h-6" />
-                <span className="text-xs font-semibold text-sky-800">
-                  Page 2 · Le jardin des matières
+                <span className="text-xs font-semibold text-sky-800 dark:text-sky-300">
+                  {isEn
+                    ? 'Page 2 · The Subject Garden'
+                    : 'Page 2 · Le jardin des matières'}
                 </span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900">
-                Quelle matière veux-tu explorer aujourd’hui ?
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
+                {isEn
+                  ? 'Which subject do you want to explore today?'
+                  : 'Quelle matière veux-tu explorer aujourd’hui ?'}
               </h1>
-              <p className="text-sm sm:text-base text-slate-600">
-                Clique sur une image fleurie pour ouvrir ton espace d’étude puis
-                jouer au quiz !
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+                {isEn
+                  ? 'Tap any floral card to open your study corner and play the quiz!'
+                  : 'Clique sur une image fleurie pour ouvrir ton espace d’étude puis jouer au quiz !'}
               </p>
             </div>
 
@@ -987,49 +1071,48 @@ export function KidsLearningApp({
               <button
                 type="button"
                 onClick={() => onNavigatePage('accueil')}
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs font-semibold rounded-xl border border-pink-200 bg-pink-50 text-pink-900 hover:bg-pink-100 active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs font-semibold rounded-xl border border-pink-200 dark:border-pink-800 bg-pink-50 dark:bg-pink-950/50 text-pink-900 dark:text-pink-200 hover:bg-pink-100 dark:hover:bg-pink-900/50 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Retour à l’accueil</span>
+                <span>{isEn ? 'Back to home' : 'Retour à l’accueil'}</span>
               </button>
             </div>
           </div>
 
           {/* 4 Domain Blocks with Contextual Floral Artwork */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            {MATERNELLE_DOMAINS.map((domain, index) => {
-              const isGirlTheme = index % 2 === 1; // Alternating pink & blue blocks!
+            {domains.map((domain, index) => {
+              const isGirlTheme = index % 2 === 1;
               const domProg = progress[domain.id];
               const domainStars = DIFFICULTY_ORDER.reduce(
                 (acc, lv) => acc + (domProg[lv]?.bestScore ?? 0),
                 0
               );
               const highestLevelLabel = domProg.expert.unlocked
-                ? 'Expert'
+                ? domain.levels.expert.label
                 : domProg.intermediaire.unlocked
-                  ? 'Intermédiaire'
-                  : 'Simple';
+                  ? domain.levels.intermediaire.label
+                  : domain.levels.simple.label;
 
               return (
                 <button
                   key={domain.id}
                   type="button"
                   onClick={() => handleSelectDomainAndStudy(domain.id)}
-                  className={`group relative rounded-3xl border-2 overflow-hidden text-left transition-all md:hover:-translate-y-1 active:scale-[0.98] cursor-pointer flex flex-col bg-white ${
+                  className={`group relative rounded-3xl border-2 overflow-hidden text-left transition-all md:hover:-translate-y-1 active:scale-[0.98] cursor-pointer flex flex-col bg-white dark:bg-slate-900 ${
                     isGirlTheme
-                      ? 'border-pink-300 hover:border-pink-400'
-                      : 'border-sky-300 hover:border-sky-400'
+                      ? 'border-pink-300 dark:border-pink-800/80 hover:border-pink-400'
+                      : 'border-sky-300 dark:border-sky-800/80 hover:border-sky-400'
                   }`}
                 >
                   {/* Contextual Illustration Image */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-50">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-50 dark:bg-slate-800">
                     <ResilientImage
                       src={domain.imageUrl}
                       alt={domain.imageAlt}
                       fallbackTitle={domain.title}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    {/* Decorative SVG Flowers on Card Corners */}
                     <div className="absolute top-3 left-3 pointer-events-none">
                       <FlowerBlossom
                         variant={isGirlTheme ? 'pink' : 'blue'}
@@ -1047,36 +1130,47 @@ export function KidsLearningApp({
                   {/* Card Body */}
                   <div
                     className={`p-6 flex-1 flex flex-col justify-between gap-4 ${
-                      isGirlTheme ? 'bg-pink-50/40' : 'bg-sky-50/40'
+                      isGirlTheme
+                        ? 'bg-pink-50/40 dark:bg-pink-950/20'
+                        : 'bg-sky-50/40 dark:bg-sky-950/20'
                     }`}
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs font-semibold">
                         <span
                           className={
-                            isGirlTheme ? 'text-pink-800' : 'text-sky-800'
+                            isGirlTheme
+                              ? 'text-pink-800 dark:text-pink-300'
+                              : 'text-sky-800 dark:text-sky-300'
                           }
                         >
-                          Niveau atteint : {highestLevelLabel}
+                          {isEn ? 'Current level:' : 'Niveau atteint :'}{' '}
+                          {highestLevelLabel}
                         </span>
-                        <span className="font-mono-tabular text-amber-700">
+                        <span className="font-mono-tabular text-amber-700 dark:text-amber-400">
                           {domainStars} / 15 ★
                         </span>
                       </div>
-                      <h2 className="font-display text-2xl font-bold text-slate-900">
+                      <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
                         {domain.title}
                       </h2>
-                      <p className="text-sm text-slate-600 leading-relaxed">
+                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                         {domain.shortDesc}
                       </p>
                     </div>
 
                     <div
                       className={`inline-flex items-center gap-2 text-sm font-bold ${
-                        isGirlTheme ? 'text-pink-700' : 'text-sky-700'
+                        isGirlTheme
+                          ? 'text-pink-700 dark:text-pink-400'
+                          : 'text-sky-700 dark:text-sky-400'
                       }`}
                     >
-                      <span>Entrer et étudier ce domaine</span>
+                      <span>
+                        {isEn
+                          ? 'Enter and study this subject'
+                          : 'Entrer et étudier ce domaine'}
+                      </span>
                       <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </div>
                   </div>
@@ -1090,13 +1184,12 @@ export function KidsLearningApp({
       )}
 
       {/* ================================================================= */}
-      {/* PAGE 3 : LA PLACE D'ÉTUDE DU DOMAINE CHOISI (NIVEAUX + LEÇONS)    */}
+      {/* PAGE 3 : STUDY AREA                                               */}
       {/* ================================================================= */}
       {page === 'etude' && (
         <section className="space-y-6">
-          {/* Domain Study Banner with Illustration & Flowers */}
-          <div className="bg-white border-2 border-pink-200 rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center">
-            <div className="md:col-span-4 h-48 md:h-full bg-slate-50 relative">
+          <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center">
+            <div className="md:col-span-4 h-48 md:h-full bg-slate-50 dark:bg-slate-800 relative">
               <ResilientImage
                 src={activeDomain.imageUrl}
                 alt={activeDomain.imageAlt}
@@ -1112,10 +1205,10 @@ export function KidsLearningApp({
                 <button
                   type="button"
                   onClick={() => onNavigatePage('domaines')}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -ml-2 text-xs font-bold text-sky-700 hover:text-sky-900 active:scale-[0.98] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -ml-2 text-xs font-bold text-sky-700 dark:text-sky-400 hover:text-sky-900 dark:hover:text-sky-300 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  <span>Changer de matière</span>
+                  <span>{isEn ? 'Change subject' : 'Changer de matière'}</span>
                 </button>
 
                 <div className="flex items-center gap-2">
@@ -1124,19 +1217,25 @@ export function KidsLearningApp({
                     onClick={() => setFreePlayMode((m) => !m)}
                     className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border active:scale-[0.98] transition-all cursor-pointer ${
                       freePlayMode
-                        ? 'bg-sky-50 border-sky-300 text-sky-900'
-                        : 'bg-pink-50 border-pink-200 text-pink-900'
+                        ? 'bg-sky-50 dark:bg-sky-950/60 border-sky-300 dark:border-sky-700 text-sky-900 dark:text-sky-200'
+                        : 'bg-pink-50 dark:bg-pink-950/60 border-pink-200 dark:border-pink-800 text-pink-900 dark:text-pink-200'
                     }`}
                   >
                     {freePlayMode ? (
                       <>
                         <Unlock className="w-3.5 h-3.5" />
-                        <span>Mode Libre (tout ouvert)</span>
+                        <span>
+                          {isEn
+                            ? 'Free Mode (all unlocked)'
+                            : 'Mode Libre (tout ouvert)'}
+                        </span>
                       </>
                     ) : (
                       <>
                         <Lock className="w-3.5 h-3.5" />
-                        <span>Parcours progressif</span>
+                        <span>
+                          {isEn ? 'Step-by-step path' : 'Parcours progressif'}
+                        </span>
                       </>
                     )}
                   </button>
@@ -1144,31 +1243,41 @@ export function KidsLearningApp({
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-pink-700">
-                  Page 3 · Espace d’étude · {activeDomain.title}
+                <div className="text-xs font-semibold text-pink-700 dark:text-pink-400">
+                  {isEn ? 'Page 3 · Study Corner' : 'Page 3 · Espace d’étude'} ·{' '}
+                  {activeDomain.title}
                 </div>
-                <h1 className="font-display text-2xl sm:text-4xl font-bold text-slate-900 mt-0.5">
+                <h1 className="font-display text-2xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">
                   {activeLevelContent.lessonTitle}
                 </h1>
-                <p className="text-sm sm:text-base text-slate-600 mt-1">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
                   {activeLevelContent.lessonSubtitle}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Duolingo-Style 3-Level Path */}
-          <div className="bg-white border-2 border-sky-200 rounded-3xl p-6 space-y-4">
+          {/* 3-Level Path */}
+          <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <FlowerBlossom variant="blue" className="w-6 h-6" />
-                <h2 className="font-display text-xl font-bold text-slate-900">
-                  Ton chemin de progression : Simple → Intermédiaire → Expert
+                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
+                  {isEn
+                    ? 'Your Learning Path: Easy → Intermediate → Expert'
+                    : 'Ton chemin de progression : Simple → Intermédiaire → Expert'}
                 </h2>
               </div>
-              <span className="text-xs text-slate-600">
-                Obtiens <strong className="text-pink-700">3 / 5 ★</strong> au
-                quiz pour débloquer le niveau suivant
+              <span className="text-xs text-slate-600 dark:text-slate-400">
+                {isEn ? (
+                  <>
+                    Score <strong className="text-pink-700 dark:text-pink-400">3 / 5 ★</strong> on the quiz to unlock the next level
+                  </>
+                ) : (
+                  <>
+                    Obtiens <strong className="text-pink-700 dark:text-pink-400">3 / 5 ★</strong> au quiz pour débloquer le niveau suivant
+                  </>
+                )}
               </span>
             </div>
 
@@ -1187,26 +1296,26 @@ export function KidsLearningApp({
                     onClick={() => handleSelectLevel(lv)}
                     className={`min-h-[64px] p-4 rounded-2xl border-2 text-left transition-all active:scale-[0.98] flex items-center justify-between gap-3 ${
                       !isUnlocked
-                        ? 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
+                        ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 opacity-60 cursor-not-allowed'
                         : isCurrent
                           ? idx % 2 === 0
-                            ? 'bg-pink-50 border-pink-400 cursor-pointer'
-                            : 'bg-sky-50 border-sky-400 cursor-pointer'
-                          : 'bg-white border-slate-200 hover:border-sky-300 cursor-pointer'
+                            ? 'bg-pink-50 dark:bg-pink-950/50 border-pink-400 dark:border-pink-600 cursor-pointer'
+                            : 'bg-sky-50 dark:bg-sky-950/50 border-sky-400 dark:border-sky-600 cursor-pointer'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-600 cursor-pointer'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-12 h-12 rounded-2xl flex items-center justify-center font-display text-lg font-bold shrink-0 ${
                           !isUnlocked
-                            ? 'bg-slate-100 text-slate-400'
+                            ? 'bg-slate-100 dark:bg-slate-800 text-slate-400'
                             : lvlProg.completed
                               ? 'bg-emerald-600 text-white'
                               : isCurrent
                                 ? idx % 2 === 0
                                   ? 'bg-pink-600 text-white'
                                   : 'bg-sky-600 text-white'
-                                : 'bg-slate-100 text-slate-800'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         {!isUnlocked ? (
@@ -1218,25 +1327,31 @@ export function KidsLearningApp({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="font-display text-base font-bold text-slate-900 truncate">
+                        <div className="font-display text-base font-bold text-slate-900 dark:text-slate-100 truncate">
                           {idx + 1}. {lvlMeta.label}
                         </div>
-                        <div className="text-xs text-slate-600 truncate">
+                        <div className="text-xs text-slate-600 dark:text-slate-400 truncate">
                           {lvlMeta.cycleHint}
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <div className="font-mono-tabular text-xs font-bold text-amber-700">
+                      <div className="font-mono-tabular text-xs font-bold text-amber-700 dark:text-amber-400">
                         {lvlProg.bestScore} / 5 ★
                       </div>
-                      <div className="text-[11px] font-medium text-slate-500">
+                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         {!isUnlocked
-                          ? 'Verrouillé'
+                          ? isEn
+                            ? 'Locked'
+                            : 'Verrouillé'
                           : lvlProg.completed
-                            ? 'Réussi'
-                            : 'À jouer'}
+                            ? isEn
+                              ? 'Done'
+                              : 'Réussi'
+                            : isEn
+                              ? 'Play'
+                              : 'À jouer'}
                       </div>
                     </div>
                   </button>
@@ -1246,25 +1361,27 @@ export function KidsLearningApp({
           </div>
 
           {/* Interactive Study Cards */}
-          <div className="bg-white border-2 border-pink-200 rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="font-display text-2xl font-bold text-slate-900">
-                Cartes à toucher et écouter ({activeLevelContent.label})
+              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
+                {isEn
+                  ? `Tap & listen cards (${activeLevelContent.label})`
+                  : `Cartes à toucher et écouter (${activeLevelContent.label})`}
               </h2>
               <button
                 type="button"
                 onClick={() => setSoundEnabled((s) => !s)}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-sky-50 text-sky-900 border border-sky-200 active:scale-[0.98] transition-transform cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 border border-sky-200 dark:border-sky-800 active:scale-[0.98] transition-transform cursor-pointer"
               >
                 {soundEnabled ? (
                   <>
-                    <Volume2 className="w-4 h-4 text-sky-600" />
-                    <span>Voix activée</span>
+                    <Volume2 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <span>{isEn ? 'Voice on' : 'Voix activée'}</span>
                   </>
                 ) : (
                   <>
                     <VolumeX className="w-4 h-4 text-slate-400" />
-                    <span>Voix coupée</span>
+                    <span>{isEn ? 'Voice muted' : 'Voix coupée'}</span>
                   </>
                 )}
               </button>
@@ -1280,31 +1397,32 @@ export function KidsLearningApp({
                     type="button"
                     onClick={() => {
                       setActiveCardId(card.id);
-                      speakText(
+                      speakKidVoice(
                         card.speakText,
                         soundEnabled,
-                        card.speakLang ?? 'fr-FR'
+                        card.speakLang ?? speechLang,
+                        isPink ? 'girl' : 'boy'
                       );
                     }}
                     className={`min-h-[72px] p-4 sm:p-5 rounded-2xl border-2 text-left transition-all active:scale-[0.98] cursor-pointer flex items-center gap-4 ${
                       isCardActive
                         ? isPink
-                          ? 'bg-pink-50 border-pink-400'
-                          : 'bg-sky-50 border-sky-400'
-                        : 'bg-slate-50/70 border-slate-200 hover:bg-white'
+                          ? 'bg-pink-50 dark:bg-pink-950/50 border-pink-400 dark:border-pink-600'
+                          : 'bg-sky-50 dark:bg-sky-950/50 border-sky-400 dark:border-sky-600'
+                        : 'bg-slate-50/70 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800'
                     }`}
                   >
                     {card.colorHex ? (
                       <span
-                        className="w-14 h-14 rounded-2xl border-2 border-white shrink-0 shadow-sm"
+                        className="w-14 h-14 rounded-2xl border-2 border-white dark:border-slate-700 shrink-0 shadow-sm"
                         style={{ backgroundColor: card.colorHex }}
                       />
                     ) : (
                       <span
                         className={`w-14 h-14 rounded-2xl font-display text-lg font-bold flex items-center justify-center shrink-0 border ${
                           isPink
-                            ? 'bg-pink-100 border-pink-200 text-pink-900'
-                            : 'bg-sky-100 border-sky-200 text-sky-900'
+                            ? 'bg-pink-100 dark:bg-pink-950/70 border-pink-200 dark:border-pink-800 text-pink-900 dark:text-pink-200'
+                            : 'bg-sky-100 dark:bg-sky-950/70 border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200'
                         }`}
                       >
                         {card.badgeText}
@@ -1312,10 +1430,10 @@ export function KidsLearningApp({
                     )}
 
                     <div className="min-w-0 flex-1">
-                      <div className="font-display text-lg font-bold text-slate-900">
+                      <div className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
                         {card.title}
                       </div>
-                      <div className="text-sm text-slate-600 mt-0.5">
+                      <div className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
                         {card.subtitle}
                       </div>
                     </div>
@@ -1327,12 +1445,13 @@ export function KidsLearningApp({
             </div>
 
             {/* Bottom Call to Action to Page 4 (Quiz) */}
-            <div className="pt-4 border-t border-pink-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="pt-4 border-t border-pink-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <FlowerBlossom variant="pink" className="w-7 h-7" />
-                <p className="text-sm font-medium text-slate-700">
-                  Quand tu as bien écouté toutes les cartes, passe au quiz vidéo
-                  avec Camille et Léo !
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                  {isEn
+                    ? 'Once you have listened to every card, play the video quiz with Bolide and Sami!'
+                    : 'Quand tu as bien écouté toutes les cartes, passe au quiz vidéo avec Bolide et Sami !'}
                 </p>
               </div>
 
@@ -1342,7 +1461,11 @@ export function KidsLearningApp({
                 className="w-full sm:w-auto justify-center inline-flex items-center gap-3 min-h-[52px] px-6 py-3.5 text-sm sm:text-base font-bold rounded-2xl bg-gradient-to-r from-pink-600 to-sky-600 text-white hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Play className="w-5 h-5 fill-current" />
-                <span>Aller au Quiz ({activeDomain.title})</span>
+                <span>
+                  {isEn
+                    ? `Start Quiz (${activeDomain.title})`
+                    : `Aller au Quiz (${activeDomain.title})`}
+                </span>
               </button>
             </div>
           </div>
@@ -1350,25 +1473,37 @@ export function KidsLearningApp({
       )}
 
       {/* ================================================================= */}
-      {/* PAGE 4 : LE QUIZ VIDÉO DU DOMAINE OÙ SE TROUVE L'ENFANT           */}
+      {/* PAGE 4 : VIDEO QUIZ                                               */}
       {/* ================================================================= */}
       {page === 'quiz' && (
         <section className="space-y-6">
-          <div className="bg-white border-2 border-sky-200 rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
             {/* Top Header & Video Controls */}
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
                   <FlowerBlossom variant="pink" className="w-5 h-5" />
                   <FlowerBlossom variant="blue" className="w-5 h-5" />
-                  <span className="text-xs font-semibold text-slate-600">
-                    Page 4 · Quiz Vidéo · {activeDomain.title} · Niveau{' '}
-                    {activeLevelContent.label}
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                    {isEn ? 'Page 4 · Video Quiz' : 'Page 4 · Quiz Vidéo'} ·{' '}
+                    {activeDomain.title} ·{' '}
+                    {isEn
+                      ? `${activeLevelContent.label} level`
+                      : `Niveau ${activeLevelContent.label}`}
                   </span>
                 </div>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-                  Quiz de <span className="text-pink-600">Camille</span> (3) et{' '}
-                  <span className="text-sky-600">Léo</span> (2)
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 mt-1">
+                  {isEn ? (
+                    <>
+                      <span className="text-pink-600 dark:text-pink-400">Bolide</span> (3) &amp;{' '}
+                      <span className="text-sky-600 dark:text-sky-400">Sami</span> (2) Quiz
+                    </>
+                  ) : (
+                    <>
+                      Quiz de <span className="text-pink-600 dark:text-pink-400">Bolide</span> (3) et{' '}
+                      <span className="text-sky-600 dark:text-sky-400">Sami</span> (2)
+                    </>
+                  )}
                 </h1>
               </div>
 
@@ -1376,26 +1511,30 @@ export function KidsLearningApp({
                 <button
                   type="button"
                   onClick={() => onNavigatePage('etude')}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Revoir la leçon</span>
+                  <span>{isEn ? 'Review lesson' : 'Revoir la leçon'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setAutoAdvance((a) => !a)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-sky-50 border border-sky-200 text-sky-900 hover:bg-sky-100 active:scale-[0.98] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {autoAdvance ? (
                     <>
                       <Pause className="w-3.5 h-3.5" />
-                      <span>Passage auto : Activé</span>
+                      <span>
+                        {isEn ? 'Auto-next: On' : 'Passage auto : Activé'}
+                      </span>
                     </>
                   ) : (
                     <>
                       <Play className="w-3.5 h-3.5" />
-                      <span>Passage auto : Manuel</span>
+                      <span>
+                        {isEn ? 'Auto-next: Manual' : 'Passage auto : Manuel'}
+                      </span>
                     </>
                   )}
                 </button>
@@ -1403,27 +1542,27 @@ export function KidsLearningApp({
                 <button
                   type="button"
                   onClick={() => setSoundEnabled((s) => !s)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-pink-50 border border-pink-200 text-pink-900 hover:bg-pink-100 active:scale-[0.98] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-pink-50 dark:bg-pink-950/60 border border-pink-200 dark:border-pink-800 text-pink-900 dark:text-pink-200 hover:bg-pink-100 dark:hover:bg-pink-900/60 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {soundEnabled ? (
                     <>
-                      <Volume2 className="w-3.5 h-3.5 text-pink-600" />
-                      <span>Son activé</span>
+                      <Volume2 className="w-3.5 h-3.5 text-pink-600 dark:text-pink-400" />
+                      <span>{isEn ? 'Sound on' : 'Son activé'}</span>
                     </>
                   ) : (
                     <>
                       <VolumeX className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Muet</span>
+                      <span>{isEn ? 'Muted' : 'Muet'}</span>
                     </>
                   )}
                 </button>
               </div>
             </div>
 
-            {/* 5-segment Video Progress Bar (Pink for Camille, Blue for Léo) */}
+            {/* 5-segment Video Progress Bar */}
             <div
               className="grid grid-cols-5 gap-2"
-              aria-label="Progression du quiz vidéo"
+              aria-label={isEn ? 'Video quiz progress' : 'Progression du quiz vidéo'}
             >
               {domainQuestions.map((q, idx) => {
                 const passed = quizFinished || idx < currentIndex;
@@ -1431,7 +1570,7 @@ export function KidsLearningApp({
                 return (
                   <div
                     key={q.id}
-                    className="h-3 rounded-full bg-slate-100 overflow-hidden"
+                    className="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"
                   >
                     <div
                       className={`h-full transition-all duration-300 ${
@@ -1451,14 +1590,13 @@ export function KidsLearningApp({
 
             {/* Quiz Final Result */}
             {quizFinished ? (
-              <div className="bg-gradient-to-br from-pink-50/60 via-white to-sky-50/60 border border-pink-200 rounded-2xl p-6 sm:p-10 space-y-6 text-center">
-                {/* Frameless jumping kids celebrating */}
+              <div className="bg-gradient-to-br from-pink-50/60 via-white to-sky-50/60 dark:from-pink-950/30 dark:via-slate-900 dark:to-sky-950/30 border border-pink-200 dark:border-slate-700 rounded-2xl p-6 sm:p-10 space-y-6 text-center">
                 <div className="flex items-center justify-center gap-6 pt-2">
                   <div className="w-28 h-28 animate-kid-jump">
                     <ResilientImage
-                      src={GIRL_PORTRAIT_IMG}
-                      alt="Camille saute de joie"
-                      className="w-full h-full object-contain mix-blend-multiply"
+                      src={TRUCK_PORTRAIT_IMG}
+                      alt={isEn ? 'Bolide jumps for joy' : 'Bolide saute de joie'}
+                      className="w-full h-full object-cover rounded-2xl shadow-sm"
                     />
                   </div>
                   <Award className="w-12 h-12 text-amber-500 animate-kid-float" />
@@ -1467,25 +1605,35 @@ export function KidsLearningApp({
                     style={{ animationDelay: '0.2s' }}
                   >
                     <ResilientImage
-                      src={BOY_PORTRAIT_IMG}
-                      alt="Léo saute de joie"
-                      className="w-full h-full object-contain mix-blend-multiply"
+                      src={PILOT_PORTRAIT_IMG}
+                      alt={isEn ? 'Sami jumps for joy' : 'Sami saute de joie'}
+                      className="w-full h-full object-cover rounded-2xl shadow-sm"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-display text-3xl font-bold text-slate-900">
+                  <h2 className="font-display text-3xl font-bold text-slate-900 dark:text-slate-100">
                     {score >= 3
-                      ? `Félicitations${childName.trim() ? ` ${childName.trim()}` : ''} !`
-                      : `Bien joué${childName.trim() ? ` ${childName.trim()}` : ''} ! Continue !`}
+                      ? isEn
+                        ? `Congratulations${childName.trim() ? ` ${childName.trim()}` : ''}!`
+                        : `Félicitations${childName.trim() ? ` ${childName.trim()}` : ''} !`
+                      : isEn
+                        ? `Nice try${childName.trim() ? ` ${childName.trim()}` : ''}! Keep going!`
+                        : `Bien joué${childName.trim() ? ` ${childName.trim()}` : ''} ! Continue !`}
                   </h2>
-                  <p className="text-base text-slate-700">
+                  <p className="text-base text-slate-700 dark:text-slate-300">
                     {newlyUnlockedLevel
-                      ? `Bravo ! Tu as débloqué le niveau ${activeDomain.levels[newlyUnlockedLevel].label} en ${activeDomain.title} !`
+                      ? isEn
+                        ? `Yay! You unlocked ${activeDomain.levels[newlyUnlockedLevel].label} level in ${activeDomain.title}!`
+                        : `Bravo ! Tu as débloqué le niveau ${activeDomain.levels[newlyUnlockedLevel].label} en ${activeDomain.title} !`
                       : score >= 3
-                        ? `Tu maîtrises le niveau ${activeLevelContent.label} en ${activeDomain.title}.`
-                        : `Obtiens 3 bonnes réponses pour débloquer le niveau suivant.`}
+                        ? isEn
+                          ? `You mastered ${activeLevelContent.label} level in ${activeDomain.title}.`
+                          : `Tu maîtrises le niveau ${activeLevelContent.label} en ${activeDomain.title}.`
+                        : isEn
+                          ? 'Score 3 right answers to unlock the next level.'
+                          : 'Obtiens 3 bonnes réponses pour débloquer le niveau suivant.'}
                   </p>
                 </div>
 
@@ -1496,21 +1644,25 @@ export function KidsLearningApp({
                       className={`w-10 h-10 ${
                         idx < score
                           ? 'fill-amber-400 text-amber-500'
-                          : 'text-slate-300'
+                          : 'text-slate-300 dark:text-slate-700'
                       }`}
                     />
                   ))}
                 </div>
 
-                <div className="font-mono-tabular text-xl font-bold text-slate-900">
-                  {score} / 5 bonnes réponses
+                <div className="font-mono-tabular text-xl font-bold text-slate-900 dark:text-slate-100">
+                  {score} / 5 {isEn ? 'correct answers' : 'bonnes réponses'}
                 </div>
 
                 {activeHomework && (
-                  <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-900 max-w-md mx-auto">
+                  <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-sm font-semibold text-emerald-900 dark:text-emerald-200 max-w-md mx-auto">
                     {homeworkSentStatus === 'sending'
-                      ? 'Envoi de ta note dans la grande liste de la classe…'
-                      : `Note (${score}/5) enregistrée dans la grande liste de ${activeHomework.teacherName} et visible par tes parents !`}
+                      ? isEn
+                        ? 'Sending your score to the class Grande Liste…'
+                        : 'Envoi de ta note dans la grande liste de la classe…'
+                      : isEn
+                        ? `Score (${score}/5) saved in ${activeHomework.teacherName}'s Grande Liste and visible to your parents!`
+                        : `Note (${score}/5) enregistrée dans la grande liste de ${activeHomework.teacherName} et visible par tes parents !`}
                   </div>
                 )}
 
@@ -1518,10 +1670,10 @@ export function KidsLearningApp({
                   <button
                     type="button"
                     onClick={handleRestartQuiz}
-                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm font-semibold rounded-xl border border-slate-300 bg-white text-slate-900 hover:bg-slate-50 active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
-                    <span>Rejouer</span>
+                    <span>{isEn ? 'Play again' : 'Rejouer'}</span>
                   </button>
 
                   {score >= 3 &&
@@ -1540,14 +1692,21 @@ export function KidsLearningApp({
                         className="w-full sm:w-auto justify-center inline-flex items-center gap-2 min-h-[48px] px-6 py-3 text-sm font-bold rounded-xl bg-gradient-to-r from-pink-600 to-sky-600 text-white hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
                       >
                         <span>
-                          Étudier le niveau{' '}
-                          {
-                            activeDomain.levels[
-                              DIFFICULTY_ORDER[
-                                DIFFICULTY_ORDER.indexOf(selectedLevel) + 1
-                              ]
-                            ].label
-                          }
+                          {isEn
+                            ? `Study ${
+                                activeDomain.levels[
+                                  DIFFICULTY_ORDER[
+                                    DIFFICULTY_ORDER.indexOf(selectedLevel) + 1
+                                  ]
+                                ].label
+                              } level`
+                            : `Étudier le niveau ${
+                                activeDomain.levels[
+                                  DIFFICULTY_ORDER[
+                                    DIFFICULTY_ORDER.indexOf(selectedLevel) + 1
+                                  ]
+                                ].label
+                              }`}
                         </span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
@@ -1556,19 +1715,22 @@ export function KidsLearningApp({
                   <button
                     type="button"
                     onClick={() => onNavigatePage('domaines')}
-                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm font-semibold rounded-xl bg-sky-50 border border-sky-200 text-sky-900 hover:bg-sky-100 active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm font-semibold rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    <span>Choisir une autre matière</span>
+                    <span>
+                      {isEn
+                        ? 'Choose another subject'
+                        : 'Choisir une autre matière'}
+                    </span>
                   </button>
                 </div>
               </div>
             ) : showCelebrationClip ? (
-              /* INSTANT FÉLICITATION CLIP THAT PASSES TO NEXT QUESTION */
               <div
                 className={`rounded-2xl border p-6 sm:p-10 space-y-6 text-center ${
                   isGirlTurn
-                    ? 'bg-pink-50/60 border-pink-200'
-                    : 'bg-sky-50/60 border-sky-200'
+                    ? 'bg-pink-50/60 dark:bg-pink-950/30 border-pink-200 dark:border-pink-800'
+                    : 'bg-sky-50/60 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800'
                 }`}
               >
                 <div
@@ -1587,12 +1749,15 @@ export function KidsLearningApp({
                 </div>
 
                 <div className="flex flex-col items-center gap-3">
-                  {/* Frameless jumping child */}
                   <div className="w-28 h-28 animate-kid-jump">
                     <ResilientImage
-                      src={isGirlTurn ? GIRL_PORTRAIT_IMG : BOY_PORTRAIT_IMG}
-                      alt={`${currentQuestion.speakerName} saute de joie`}
-                      className="w-full h-full object-contain mix-blend-multiply"
+                      src={isGirlTurn ? TRUCK_PORTRAIT_IMG : PILOT_PORTRAIT_IMG}
+                      alt={
+                        isEn
+                          ? `${currentQuestion.speakerName} jumps for joy`
+                          : `${currentQuestion.speakerName} saute de joie`
+                      }
+                      className="w-full h-full object-cover rounded-2xl shadow-sm"
                     />
                   </div>
 
@@ -1601,16 +1766,20 @@ export function KidsLearningApp({
                       className={`font-display text-2xl sm:text-3xl font-bold ${
                         isCorrect
                           ? isGirlTurn
-                            ? 'text-pink-700'
-                            : 'text-sky-700'
-                          : 'text-amber-800'
+                            ? 'text-pink-700 dark:text-pink-400'
+                            : 'text-sky-700 dark:text-sky-400'
+                          : 'text-amber-800 dark:text-amber-300'
                       }`}
                     >
                       {isCorrect
-                        ? 'Félicitations ! Bravo !'
-                        : 'Bien essayé ! On continue !'}
+                        ? isEn
+                          ? 'Awesome! Great job!'
+                          : 'Félicitations ! Bravo !'
+                        : isEn
+                          ? 'Good try! Let’s keep going!'
+                          : 'Bien essayé ! On continue !'}
                     </div>
-                    <p className="text-base font-medium text-slate-700">
+                    <p className="text-base font-medium text-slate-700 dark:text-slate-300">
                       {isCorrect
                         ? currentQuestion.successMessage
                         : currentQuestion.retryHint}
@@ -1621,14 +1790,20 @@ export function KidsLearningApp({
                 <div className="max-w-md mx-auto space-y-3">
                   {autoAdvance && (
                     <div className="space-y-1">
-                      <div className="text-xs text-slate-600">
+                      <div className="text-xs text-slate-600 dark:text-slate-400">
                         {currentIndex + 1 >= domainQuestions.length
-                          ? 'Préparation du résultat final…'
-                          : `La vidéo passe à ${
-                              isGirlTurn ? 'Léo (bleu)' : 'Camille (rose)'
-                            }…`}
+                          ? isEn
+                            ? 'Preparing final score…'
+                            : 'Préparation du résultat final…'
+                          : isEn
+                            ? `Switching to ${
+                                isGirlTurn ? 'Sami (blue)' : 'Bolide (pink)'
+                              }…`
+                            : `La vidéo passe à ${
+                                isGirlTurn ? 'Sami (bleu)' : 'Bolide (rose)'
+                              }…`}
                       </div>
-                      <div className="h-2.5 rounded-full bg-white overflow-hidden">
+                      <div className="h-2.5 rounded-full bg-white dark:bg-slate-800 overflow-hidden">
                         <div
                           key={`clip-${selectedDomainId}-${selectedLevel}-${currentIndex}`}
                           className={`h-full animate-progress-fill ${
@@ -1642,12 +1817,16 @@ export function KidsLearningApp({
                   <button
                     type="button"
                     onClick={() => goToNextStep()}
-                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition-all cursor-pointer"
+                    className="w-full sm:w-auto justify-center inline-flex items-center gap-2 min-h-[48px] px-5 py-3 text-sm font-semibold rounded-xl bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <span>
                       {currentIndex + 1 >= domainQuestions.length
-                        ? 'Voir les félicitations finales'
-                        : `Passer à ${isGirlTurn ? 'Léo' : 'Camille'}`}
+                        ? isEn
+                          ? 'See final celebration'
+                          : 'Voir les félicitations finales'
+                        : isEn
+                          ? `Next: ${isGirlTurn ? 'Sami' : 'Bolide'}`
+                          : `Passer à ${isGirlTurn ? 'Sami' : 'Bolide'}`}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -1658,12 +1837,12 @@ export function KidsLearningApp({
               <div
                 className={`rounded-2xl border p-6 sm:p-8 ${
                   isGirlTurn
-                    ? 'bg-pink-50/40 border-pink-200'
-                    : 'bg-sky-50/40 border-sky-200'
+                    ? 'bg-pink-50/40 dark:bg-pink-950/25 border-pink-200 dark:border-pink-800'
+                    : 'bg-sky-50/40 dark:bg-sky-950/25 border-sky-200 dark:border-sky-800'
                 }`}
               >
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                  {/* Girl Host (Camille - Pink, Frameless) */}
+                  {/* Talking Car Host (Bolide) */}
                   <div
                     className={`md:col-span-3 flex md:flex-col items-center gap-3 text-center transition-opacity ${
                       isGirlTurn ? 'opacity-100' : 'opacity-40'
@@ -1675,47 +1854,66 @@ export function KidsLearningApp({
                       }`}
                     >
                       <ResilientImage
-                        src={GIRL_PORTRAIT_IMG}
-                        alt="Camille pose sa question"
-                        className="w-full h-full object-contain mix-blend-multiply"
+                        src={TRUCK_PORTRAIT_IMG}
+                        alt={
+                          isEn
+                            ? 'Bolide asks this question'
+                            : 'Bolide pose sa question'
+                        }
+                        className="w-full h-full object-cover rounded-2xl shadow-sm"
                       />
                     </div>
                     <div className="text-left md:text-center">
-                      <div className="font-display font-bold text-pink-700">
-                        Camille
+                      <div className="font-display font-bold text-pink-700 dark:text-pink-400">
+                        Bolide
                       </div>
-                      <div className="text-xs font-medium text-pink-900">
-                        {isGirlTurn ? 'Pose cette question !' : 'Attend son tour'}
+                      <div className="text-xs font-medium text-pink-900 dark:text-pink-200">
+                        {isGirlTurn
+                          ? isEn
+                            ? 'Asks this question!'
+                            : 'Pose cette question !'
+                          : isEn
+                            ? 'Waits her turn'
+                            : 'Attend son tour'}
                       </div>
                     </div>
                   </div>
 
                   {/* Center Question Card */}
-                  <div className="md:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+                  <div className="md:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`text-xs font-bold ${
-                          isGirlTurn ? 'text-pink-700' : 'text-sky-700'
+                          isGirlTurn
+                            ? 'text-pink-700 dark:text-pink-400'
+                            : 'text-sky-700 dark:text-sky-400'
                         }`}
                       >
-                        {currentQuestion.speakerRole} · Question{' '}
-                        {currentIndex + 1} sur {domainQuestions.length}
+                        {currentQuestion.speakerRole} ·{' '}
+                        {isEn
+                          ? `Question ${currentIndex + 1} of ${domainQuestions.length}`
+                          : `Question ${currentIndex + 1} sur ${domainQuestions.length}`}
                       </span>
                       <button
                         type="button"
                         onClick={() =>
-                          speakText(currentQuestion.question, true)
+                          speakKidVoice(
+                            currentQuestion.question,
+                            true,
+                            speechLang,
+                            currentQuestion.speaker
+                          )
                         }
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 active:scale-[0.98] transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer"
                       >
-                        <Volume2 className="w-3.5 h-3.5 text-sky-600" />
-                        <span>Réécouter</span>
+                        <Volume2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                        <span>{isEn ? 'Listen again' : 'Réécouter'}</span>
                       </button>
                     </div>
 
                     <div className="flex flex-col sm:flex-row items-center gap-4">
                       <PromptIllustration type={currentQuestion.promptVisual} />
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+                      <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-snug">
                         {currentQuestion.question}
                       </h2>
                     </div>
@@ -1726,25 +1924,25 @@ export function KidsLearningApp({
                           key={opt.id}
                           type="button"
                           onClick={() => handleSelectAnswer(opt.id)}
-                          className={`min-h-[64px] flex items-center justify-between gap-4 p-3.5 rounded-2xl border-2 bg-white text-left transition-all active:scale-[0.98] cursor-pointer ${
+                          className={`min-h-[64px] flex items-center justify-between gap-4 p-3.5 rounded-2xl border-2 bg-white dark:bg-slate-800 text-left transition-all active:scale-[0.98] cursor-pointer ${
                             isGirlTurn
-                              ? 'border-pink-200 hover:border-pink-400 hover:bg-pink-50/40'
-                              : 'border-sky-200 hover:border-sky-400 hover:bg-sky-50/40'
+                              ? 'border-pink-200 dark:border-pink-900 hover:border-pink-400 dark:hover:border-pink-600 hover:bg-pink-50/40 dark:hover:bg-pink-950/30'
+                              : 'border-sky-200 dark:border-sky-900 hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/40 dark:hover:bg-sky-950/30'
                           }`}
                         >
                           <div className="flex items-center gap-4">
                             <OptionVisual option={opt} />
-                            <span className="font-display text-lg font-semibold text-slate-900">
+                            <span className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
                               {opt.label}
                             </span>
                           </div>
-                          <CheckCircle2 className="w-5 h-5 text-slate-200 shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-slate-200 dark:text-slate-700 shrink-0" />
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* Boy Host (Léo - Blue, Frameless) */}
+                  {/* Boy Pilot Host (Sami) */}
                   <div
                     className={`md:col-span-3 flex md:flex-col items-center gap-3 text-center transition-opacity ${
                       !isGirlTurn ? 'opacity-100' : 'opacity-40'
@@ -1756,17 +1954,27 @@ export function KidsLearningApp({
                       }`}
                     >
                       <ResilientImage
-                        src={BOY_PORTRAIT_IMG}
-                        alt="Léo pose sa question"
-                        className="w-full h-full object-contain mix-blend-multiply"
+                        src={PILOT_PORTRAIT_IMG}
+                        alt={
+                          isEn
+                            ? 'Sami asks this question'
+                            : 'Sami pose sa question'
+                        }
+                        className="w-full h-full object-cover rounded-2xl shadow-sm"
                       />
                     </div>
                     <div className="text-left md:text-center">
-                      <div className="font-display font-bold text-sky-700">
-                        Léo
+                      <div className="font-display font-bold text-sky-700 dark:text-sky-400">
+                        Sami
                       </div>
-                      <div className="text-xs font-medium text-sky-900">
-                        {!isGirlTurn ? 'Pose cette question !' : 'Attend son tour'}
+                      <div className="text-xs font-medium text-sky-900 dark:text-sky-200">
+                        {!isGirlTurn
+                          ? isEn
+                            ? 'Asks this question!'
+                            : 'Pose cette question !'
+                          : isEn
+                            ? 'Waits his turn'
+                            : 'Attend son tour'}
                       </div>
                     </div>
                   </div>
@@ -1775,7 +1983,7 @@ export function KidsLearningApp({
             )}
           </div>
 
-          {/* PERSONNAGE QUI SAUTE EN BAS À DROITE (SANS CADRE, AU-DESSUS DE LA BARRE ANDROID) */}
+          {/* JUMPING MASCOT AT BOTTOM-RIGHT */}
           {!quizFinished && (
             <div
               className="fixed bottom-20 right-3 md:bottom-5 md:right-5 z-30 flex items-end gap-2 pointer-events-none select-none"
@@ -1784,22 +1992,32 @@ export function KidsLearningApp({
               <span
                 className={`hidden md:inline-block text-xs font-bold px-3 py-1 rounded-xl ${
                   isGirlTurn
-                    ? 'bg-pink-100/95 text-pink-900'
-                    : 'bg-sky-100/95 text-sky-900'
+                    ? 'bg-pink-100/95 dark:bg-pink-950/90 text-pink-900 dark:text-pink-200'
+                    : 'bg-sky-100/95 dark:bg-sky-950/90 text-sky-900 dark:text-sky-200'
                 }`}
               >
                 {showCelebrationClip
                   ? isCorrect
-                    ? `Bravo ! ${currentQuestion.speakerName} saute de joie !`
-                    : `${currentQuestion.speakerName} t’encourage !`
-                  : `Question de ${currentQuestion.speakerName}`}
+                    ? isEn
+                      ? `Bravo! ${currentQuestion.speakerName} jumps for joy!`
+                      : `Bravo ! ${currentQuestion.speakerName} saute de joie !`
+                    : isEn
+                      ? `${currentQuestion.speakerName} cheers you on!`
+                      : `${currentQuestion.speakerName} t’encourage !`
+                  : isEn
+                    ? `${currentQuestion.speakerName}’s question`
+                    : `Question de ${currentQuestion.speakerName}`}
               </span>
 
               <div className="w-16 h-16 md:w-28 md:h-28 animate-kid-jump">
                 <ResilientImage
-                  src={isGirlTurn ? GIRL_PORTRAIT_IMG : BOY_PORTRAIT_IMG}
-                  alt={`${currentQuestion.speakerName} saute en bas à droite de la page`}
-                  className="w-full h-full object-contain mix-blend-multiply"
+                  src={isGirlTurn ? TRUCK_PORTRAIT_IMG : PILOT_PORTRAIT_IMG}
+                  alt={
+                    isEn
+                      ? `${currentQuestion.speakerName} jumps at bottom right`
+                      : `${currentQuestion.speakerName} saute en bas à droite de la page`
+                  }
+                  className="w-full h-full object-cover rounded-2xl shadow-md"
                 />
               </div>
             </div>

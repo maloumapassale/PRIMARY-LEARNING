@@ -15,12 +15,13 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { User } from 'firebase/auth';
+import { useAppPreferences } from '../contexts/AppPreferencesContext';
 import {
   DIFFICULTY_ORDER,
   DifficultyLevel,
   DomainId,
-  MATERNELLE_DOMAINS,
 } from '../data/maternelleDomains';
+import { getLocalizedDomains } from '../data/maternelleDomainsEn';
 import {
   archiveHomework,
   createClassroom,
@@ -53,7 +54,7 @@ const ALL_LEVELS: AllGradeLevel[] = [
   'CM2',
 ];
 
-const LEVEL_LABELS: Record<AllGradeLevel, string> = {
+const LEVEL_LABELS_FR: Record<AllGradeLevel, string> = {
   PS: 'Petite Section',
   MS: 'Moyenne Section',
   GS: 'Grande Section',
@@ -62,6 +63,17 @@ const LEVEL_LABELS: Record<AllGradeLevel, string> = {
   CE2: 'CE2',
   CM1: 'CM1',
   CM2: 'CM2',
+};
+
+const LEVEL_LABELS_EN: Record<AllGradeLevel, string> = {
+  PS: 'Nursery',
+  MS: 'Pre-K',
+  GS: 'Kindergarten',
+  CP: 'Grade 1',
+  CE1: 'Grade 2',
+  CE2: 'Grade 3',
+  CM1: 'Grade 4',
+  CM2: 'Grade 5',
 };
 
 interface TeacherClassHubViewProps {
@@ -76,7 +88,6 @@ interface TeacherClassHubViewProps {
   classHomeworks: HomeworkAssignmentRecord[];
   classSubmissions: HomeworkSubmissionRecord[];
   savedCourses: StructuredCourseRecord[];
-  // Existing CP-CM2 competency tracker props
   localStudents: StudentRecord[];
   onUpdateLocalStatus: (
     studentId: string,
@@ -108,6 +119,11 @@ export function TeacherClassHubView({
   onDeleteLocalStudent,
   onResetLocalStudents,
 }: TeacherClassHubViewProps) {
+  const { lang } = useAppPreferences();
+  const isEn = lang === 'en';
+  const domains = getLocalizedDomains(lang);
+  const LEVEL_LABELS = isEn ? LEVEL_LABELS_EN : LEVEL_LABELS_FR;
+
   const [subTab, setSubTab] = useState<
     'classe' | 'cours' | 'enseignants' | 'competences'
   >('classe');
@@ -136,13 +152,13 @@ export function TeacherClassHubView({
   // Homework deploy state
   const [hwTitle, setHwTitle] = useState('');
   const [hwInstructions, setHwInstructions] = useState(
-    'Écoute les cartes avec Camille et Léo, puis termine le quiz des 5 questions à la maison.'
+    'Écoute les cartes avec Bolide et Sami, puis termine le quiz des 5 questions à la maison.'
   );
   const [hwDomain, setHwDomain] = useState<DomainId>('maths');
   const [hwLevel, setHwLevel] = useState<DifficultyLevel>('simple');
   const [hwDueLabel, setHwDueLabel] = useState('Pour jeudi');
   const [hwTargetStudentId, setHwTargetStudentId] = useState('ALL');
-  const [hwImportedSource, setHwImportedSource] = useState('Création directe');
+  const [hwImportedSource, setHwImportedSource] = useState('Direct');
 
   // Teachers table search
   const [directorySearch, setDirectorySearch] = useState('');
@@ -162,16 +178,18 @@ export function TeacherClassHubView({
     setBusyAction('create-class');
     try {
       const created = await createClassroom(user.uid, {
-        teacherName: teacherNameInput || user.displayName || 'Enseignant',
-        className: classNameInput || 'Ma Classe',
-        schoolName: schoolNameInput || 'École Passale',
+        teacherName: teacherNameInput || user.displayName || 'Teacher',
+        className: classNameInput || 'My Class',
+        schoolName: schoolNameInput || 'Passale School',
         gradeLevel: gradeLevelInput,
         classCode: classCodeInput || 'PASSALE1',
       });
       onSelectClassroomId(created.id);
       setShowCreateClass(false);
       showFeedback(
-        `Classe « ${created.className} » créée (Code : ${created.classCode}).`
+        isEn
+          ? `Class “${created.className}” created (Code: ${created.classCode}).`
+          : `Classe « ${created.className} » créée (Code : ${created.classCode}).`
       );
     } finally {
       setBusyAction(null);
@@ -217,7 +235,11 @@ export function TeacherClassHubView({
       ]);
       setNewFirst('');
       setNewLast('');
-      showFeedback('Élève ajouté dans la grande liste de la classe.');
+      showFeedback(
+        isEn
+          ? 'Pupil added to the class Grande Liste.'
+          : 'Élève ajouté dans la grande liste de la classe.'
+      );
     } finally {
       setBusyAction(null);
     }
@@ -232,7 +254,11 @@ export function TeacherClassHubView({
       const count = await importStudentsToClassroom(activeClassroom, parsed);
       setRosterPasteText('');
       setShowImportRoster(false);
-      showFeedback(`${count} élève(s) importé(s) dans la grande liste.`);
+      showFeedback(
+        isEn
+          ? `${count} pupil(s) imported into the Grande Liste.`
+          : `${count} élève(s) importé(s) dans la grande liste.`
+      );
     } finally {
       setBusyAction(null);
     }
@@ -250,7 +276,11 @@ export function TeacherClassHubView({
         { firstName: 'Adam', lastName: 'Petit', level: lv },
         { firstName: 'Chloé', lastName: 'Robert', level: lv },
       ]);
-      showFeedback(`${count} élèves ajoutés à votre grande liste.`);
+      showFeedback(
+        isEn
+          ? `${count} sample pupils added to your Grande Liste.`
+          : `${count} élèves ajoutés à votre grande liste.`
+      );
     } finally {
       setBusyAction(null);
     }
@@ -270,12 +300,12 @@ export function TeacherClassHubView({
   const handleDownloadClassSheet = () => {
     if (!activeClassroom) return;
     const header =
-      'Prénom;Nom;Niveau;Parent connecté;Dernier devoir;Dernière note (/5);Points totaux\n';
+      'FirstName;LastName;Level;LinkedParent;LastHomework;LatestScore(/5);TotalPoints\n';
     const rows = classStudents
       .map(
         (s) =>
           `${s.firstName};${s.lastName};${s.level};${s.parentLabel};${
-            s.lastHomeworkTitle || 'Aucun'
+            s.lastHomeworkTitle || 'None'
           };${s.latestScore >= 0 ? s.latestScore : '-'};${s.totalPoints}`
       )
       .join('\n');
@@ -285,7 +315,7 @@ export function TeacherClassHubView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `fiche_classe_${activeClassroom.classCode}.csv`;
+    a.download = `class_sheet_${activeClassroom.classCode}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -293,14 +323,14 @@ export function TeacherClassHubView({
   const handleCopyClassSheet = async () => {
     if (!activeClassroom) return;
     const lines = [
-      `PASSALE — Fiche de classe : ${activeClassroom.className} (${activeClassroom.schoolName})`,
-      `Enseignant : ${activeClassroom.teacherName} · Code classe pour les parents : ${activeClassroom.classCode}`,
+      `PASSALE — ${activeClassroom.className} (${activeClassroom.schoolName})`,
+      `${isEn ? 'Teacher' : 'Enseignant'}: ${activeClassroom.teacherName} · ${isEn ? 'Class Code' : 'Code classe'}: ${activeClassroom.classCode}`,
       '',
       ...classStudents.map(
         (s, idx) =>
-          `${idx + 1}. ${s.fullName} (${s.level}) — Note : ${
-            s.latestScore >= 0 ? `${s.latestScore}/5` : 'En attente'
-          } · Total : ${s.totalPoints} pts`
+          `${idx + 1}. ${s.fullName} (${s.level}) — ${
+            s.latestScore >= 0 ? `${s.latestScore}/5` : isEn ? 'Pending' : 'En attente'
+          } · ${s.totalPoints} pts`
       ),
     ];
     try {
@@ -370,10 +400,16 @@ export function TeacherClassHubView({
     setHwTitle(parsedTitle.slice(0, 120));
     setHwInstructions(
       parsedInstructions ||
-        'Lis la fiche de devoir puis réponds aux 5 questions avec Camille et Léo.'
+        (isEn
+          ? 'Listen to the cards with Bolide and Sami, then complete the 5-question quiz.'
+          : 'Lis la fiche de devoir puis réponds aux 5 questions avec Bolide et Sami.')
     );
     setHwImportedSource(file.name);
-    showFeedback(`Devoir importé depuis « ${file.name} » !`);
+    showFeedback(
+      isEn
+        ? `Homework imported from “${file.name}”!`
+        : `Devoir importé depuis « ${file.name} » !`
+    );
     e.target.value = '';
   };
 
@@ -387,14 +423,16 @@ export function TeacherClassHubView({
         instructions: hwInstructions.trim(),
         domainId: hwDomain,
         level: hwLevel,
-        dueDateLabel: hwDueLabel.trim() || 'Pour cette semaine',
+        dueDateLabel: hwDueLabel.trim() || (isEn ? 'This week' : 'Pour cette semaine'),
         importedSourceName: hwImportedSource,
         targetStudentId: hwTargetStudentId,
       });
       setHwTitle('');
-      setHwImportedSource('Création directe');
+      setHwImportedSource('Direct');
       showFeedback(
-        'Devoir déployé ! Tous les parents connectés de la classe reçoivent l’alerte en direct.'
+        isEn
+          ? 'Homework deployed! Connected parents in this class will receive a live alert.'
+          : 'Devoir déployé ! Tous les parents connectés de la classe reçoivent l’alerte en direct.'
       );
     } finally {
       setBusyAction(null);
@@ -417,84 +455,90 @@ export function TeacherClassHubView({
       {/* Header + Sub-tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-            Espace Classe, Grande Liste &amp; Devoirs
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100">
+            {isEn
+              ? 'Classroom Space, Grande Liste & Homework'
+              : 'Espace Classe, Grande Liste & Devoirs'}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Gérez votre liste d’élèves, déployez des devoirs à la maison et
-            suivez les points en direct.
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            {isEn
+              ? 'Manage your student roster, deploy homework home, and track scores live.'
+              : 'Gérez votre liste d’élèves, déployez des devoirs à la maison et suivez les points en direct.'}
           </p>
         </div>
 
         {user && (
           <div className="flex items-center gap-2 self-start md:self-auto">
-            <span className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
               {user.displayName || user.email}
             </span>
             <button
               type="button"
               onClick={() => void onSignOut()}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Déconnexion</span>
+              <span>{isEn ? 'Sign out' : 'Déconnexion'}</span>
             </button>
           </div>
         )}
       </div>
 
       {/* Sub-navigation tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-200/70 rounded-2xl w-full sm:w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-200/70 dark:bg-slate-800 rounded-2xl w-full sm:w-fit">
         <button
           type="button"
           onClick={() => setSubTab('classe')}
           className={`flex-1 sm:flex-initial min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap ${
             subTab === 'classe'
-              ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          Grande Liste &amp; Devoirs
+          {isEn ? 'Grande Liste & Homework' : 'Grande Liste & Devoirs'}
         </button>
         <button
           type="button"
           onClick={() => setSubTab('cours')}
           className={`flex-1 sm:flex-initial min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap ${
             subTab === 'cours'
-              ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          Mon Cours Annuel · Android
+          {isEn
+            ? 'My Annual Course · Android'
+            : 'Mon Cours Annuel · Android'}
         </button>
         <button
           type="button"
           onClick={() => setSubTab('enseignants')}
           className={`flex-1 sm:flex-initial min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap ${
             subTab === 'enseignants'
-              ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          Tableau des Enseignants ({allClassrooms.length})
+          {isEn ? 'Teachers Directory' : 'Tableau des Enseignants'} (
+          {allClassrooms.length})
         </button>
         <button
           type="button"
           onClick={() => setSubTab('competences')}
           className={`flex-1 sm:flex-initial min-h-[44px] px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap ${
             subTab === 'competences'
-              ? 'bg-white text-slate-900 shadow-sm'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
           }`}
         >
-          Suivi CP–CM2
+          {isEn ? 'Grades 1–5 Skills' : 'Suivi CP–CM2'}
         </button>
       </div>
 
       {statusMessage && (
         <div
           role="status"
-          className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-900"
+          className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-sm font-semibold text-emerald-900 dark:text-emerald-200"
         >
           {statusMessage}
         </div>
@@ -515,15 +559,17 @@ export function TeacherClassHubView({
           onResetStudents={onResetLocalStudents}
         />
       ) : !user ? (
-        <div className="bg-white border-2 border-sky-200 rounded-3xl p-6 sm:p-10 text-center space-y-4 max-w-xl mx-auto">
-          <GraduationCap className="w-12 h-12 text-sky-600 mx-auto" />
-          <h2 className="font-display text-2xl font-bold text-slate-900">
-            Connectez votre compte Enseignant
+        <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-4 max-w-xl mx-auto">
+          <GraduationCap className="w-12 h-12 text-sky-600 dark:text-sky-400 mx-auto" />
+          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
+            {isEn
+              ? 'Sign in with your Teacher account'
+              : 'Connectez votre compte Enseignant'}
           </h2>
-          <p className="text-sm text-slate-600 leading-relaxed">
-            Connectez-vous avec Google pour créer votre classe, apparaître dans
-            le tableau des enseignants, importer la fiche de vos élèves et
-            déployer des devoirs vers les parents.
+          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            {isEn
+              ? 'Sign in with Google to create your classroom, appear in the teachers directory, import your pupil sheet, and deploy homework to parents.'
+              : 'Connectez-vous avec Google pour créer votre classe, apparaître dans le tableau des enseignants, importer la fiche de vos élèves et déployer des devoirs vers les parents.'}
           </p>
           <button
             type="button"
@@ -532,69 +578,90 @@ export function TeacherClassHubView({
             className="w-full sm:w-auto min-h-[52px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-bold rounded-2xl bg-gradient-to-r from-sky-600 to-pink-600 text-white active:scale-[0.98] transition-all cursor-pointer"
           >
             <LogIn className="w-5 h-5" />
-            <span>Se connecter avec Google (Enseignant)</span>
+            <span>
+              {isEn
+                ? 'Sign in with Google (Teacher)'
+                : 'Se connecter avec Google (Enseignant)'}
+            </span>
           </button>
         </div>
       ) : subTab === 'enseignants' ? (
-        /* =============================================================== */
-        /* TABLEAU DE TOUS LES ENSEIGNANTS (ANNUAIRE DES CLASSES)          */
-        /* =============================================================== */
-        <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-5">
+        /* TEACHERS DIRECTORY */
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-bold text-slate-900">
-                Tableau de tous les enseignants et classes
+              <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
+                {isEn
+                  ? 'Directory of all Teachers & Classrooms'
+                  : 'Tableau de tous les enseignants et classes'}
               </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Les parents peuvent retrouver leur enseignant et son code classe
-                dans ce tableau.
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                {isEn
+                  ? 'Parents can look up their teacher and class code in this table.'
+                  : 'Les parents peuvent retrouver leur enseignant et son code classe dans ce tableau.'}
               </p>
             </div>
             <input
               type="text"
               value={directorySearch}
               onChange={(e) => setDirectorySearch(e.target.value)}
-              placeholder="Rechercher enseignant, école, code..."
-              className="min-h-[44px] px-4 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 w-full sm:w-72"
+              placeholder={
+                isEn
+                  ? 'Search teacher, school, code...'
+                  : 'Rechercher enseignant, école, code...'
+              }
+              className="min-h-[44px] px-4 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 w-full sm:w-72"
             />
           </div>
 
           {filteredDirectory.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              Aucune classe enregistrée pour le moment. Créez la vôtre dans
-              l’onglet « Grande Liste &amp; Devoirs ».
+            <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+              {isEn
+                ? 'No classroom registered yet. Create yours in “Grande Liste & Homework”.'
+                : 'Aucune classe enregistrée pour le moment. Créez la vôtre dans l’onglet « Grande Liste & Devoirs ».'}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500">
-                    <th className="py-3 px-3">Enseignant</th>
-                    <th className="py-3 px-3">Classe</th>
-                    <th className="py-3 px-3">École</th>
-                    <th className="py-3 px-3">Niveau</th>
-                    <th className="py-3 px-3">Code Classe</th>
-                    <th className="py-3 px-3 text-right">Élèves</th>
-                    <th className="py-3 px-3 text-right">Devoirs</th>
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <th className="py-3 px-3">
+                      {isEn ? 'Teacher' : 'Enseignant'}
+                    </th>
+                    <th className="py-3 px-3">{isEn ? 'Class' : 'Classe'}</th>
+                    <th className="py-3 px-3">{isEn ? 'School' : 'École'}</th>
+                    <th className="py-3 px-3">{isEn ? 'Level' : 'Niveau'}</th>
+                    <th className="py-3 px-3">
+                      {isEn ? 'Class Code' : 'Code Classe'}
+                    </th>
+                    <th className="py-3 px-3 text-right">
+                      {isEn ? 'Pupils' : 'Élèves'}
+                    </th>
+                    <th className="py-3 px-3 text-right">
+                      {isEn ? 'Homework' : 'Devoirs'}
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                   {filteredDirectory.map((cls) => (
-                    <tr key={cls.id} className="hover:bg-sky-50/40">
-                      <td className="py-3.5 px-3 font-semibold text-slate-900">
+                    <tr
+                      key={cls.id}
+                      className="hover:bg-sky-50/40 dark:hover:bg-slate-800/60"
+                    >
+                      <td className="py-3.5 px-3 font-semibold text-slate-900 dark:text-slate-100">
                         {cls.teacherName}
                       </td>
-                      <td className="py-3.5 px-3 text-slate-700">
+                      <td className="py-3.5 px-3 text-slate-700 dark:text-slate-300">
                         {cls.className}
                       </td>
-                      <td className="py-3.5 px-3 text-slate-600">
+                      <td className="py-3.5 px-3 text-slate-600 dark:text-slate-400">
                         {cls.schoolName}
                       </td>
-                      <td className="py-3.5 px-3 font-semibold text-sky-700">
+                      <td className="py-3.5 px-3 font-semibold text-sky-700 dark:text-sky-400">
                         {LEVEL_LABELS[cls.gradeLevel] ?? cls.gradeLevel}
                       </td>
                       <td className="py-3.5 px-3">
-                        <span className="font-mono-tabular font-bold text-pink-700 bg-pink-50 px-2.5 py-1 rounded-lg border border-pink-200">
+                        <span className="font-mono-tabular font-bold text-pink-700 dark:text-pink-300 bg-pink-50 dark:bg-pink-950/60 px-2.5 py-1 rounded-lg border border-pink-200 dark:border-pink-800">
                           {cls.classCode}
                         </span>
                       </td>
@@ -612,25 +679,28 @@ export function TeacherClassHubView({
           )}
         </div>
       ) : (
-        /* =============================================================== */
-        /* GRANDE LISTE DES ÉLÈVES + IMPORT/EXPORT + DÉPLOIEMENT DEVOIR    */
-        /* =============================================================== */
+        /* GRANDE LISTE + HOMEWORK DEPLOYMENT */
         <div className="space-y-6">
-          {/* Classroom selector or creator */}
-          <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold text-sky-700">
-                  Ma classe active
+                <div className="text-xs font-semibold text-sky-700 dark:text-sky-400">
+                  {isEn ? 'My active class' : 'Ma classe active'}
                 </div>
-                <h2 className="font-display text-xl font-bold text-slate-900">
+                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
                   {activeClassroom
-                    ? `${activeClassroom.className} (${activeClassroom.gradeLevel})`
-                    : 'Créer votre première classe'}
+                    ? `${activeClassroom.className} (${
+                        LEVEL_LABELS[activeClassroom.gradeLevel] ??
+                        activeClassroom.gradeLevel
+                      })`
+                    : isEn
+                      ? 'Create your first classroom'
+                      : 'Créer votre première classe'}
                 </h2>
                 {activeClassroom && (
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    {activeClassroom.schoolName} · Enseignant :{' '}
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                    {activeClassroom.schoolName} ·{' '}
+                    {isEn ? 'Teacher' : 'Enseignant'} :{' '}
                     {activeClassroom.teacherName}
                   </p>
                 )}
@@ -641,8 +711,8 @@ export function TeacherClassHubView({
                   <select
                     value={activeClassroom?.id ?? ''}
                     onChange={(e) => onSelectClassroomId(e.target.value)}
-                    aria-label="Choisir une classe"
-                    className="min-h-[44px] px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50"
+                    aria-label={isEn ? 'Select a class' : 'Choisir une classe'}
+                    className="min-h-[44px] px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                   >
                     {myClassrooms.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -662,17 +732,23 @@ export function TeacherClassHubView({
                       setCopiedCode(true);
                       window.setTimeout(() => setCopiedCode(false), 2000);
                     }}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-bold rounded-xl bg-pink-50 border border-pink-200 text-pink-800 active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-bold rounded-xl bg-pink-50 dark:bg-pink-950/50 border border-pink-200 dark:border-pink-800 text-pink-800 dark:text-pink-300 active:scale-[0.98] cursor-pointer"
                   >
                     {copiedCode ? (
                       <>
                         <Check className="w-4 h-4" />
-                        <span>Code copié : {activeClassroom.classCode}</span>
+                        <span>
+                          {isEn ? 'Copied:' : 'Code copié :'}{' '}
+                          {activeClassroom.classCode}
+                        </span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-4 h-4" />
-                        <span>Code parents : {activeClassroom.classCode}</span>
+                        <span>
+                          {isEn ? 'Parent code:' : 'Code parents :'}{' '}
+                          {activeClassroom.classCode}
+                        </span>
                       </>
                     )}
                   </button>
@@ -681,10 +757,10 @@ export function TeacherClassHubView({
                 <button
                   type="button"
                   onClick={() => setShowCreateClass((s) => !s)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white active:scale-[0.98] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 dark:bg-sky-600 text-white active:scale-[0.98] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Nouvelle classe</span>
+                  <span>{isEn ? 'New class' : 'Nouvelle classe'}</span>
                 </button>
               </div>
             </div>
@@ -692,38 +768,40 @@ export function TeacherClassHubView({
             {(showCreateClass || !activeClassroom) && (
               <form
                 onSubmit={handleCreateClassroom}
-                className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
+                className="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
               >
                 <input
                   type="text"
                   required
                   value={teacherNameInput}
                   onChange={(e) => setTeacherNameInput(e.target.value)}
-                  placeholder="Votre nom (ex. Mme Diallo)"
-                  className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200"
+                  placeholder={
+                    isEn ? 'Your name (e.g. Ms. Diallo)' : 'Votre nom (ex. Mme Diallo)'
+                  }
+                  className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 />
                 <input
                   type="text"
                   required
                   value={classNameInput}
                   onChange={(e) => setClassNameInput(e.target.value)}
-                  placeholder="Nom de la classe"
-                  className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200"
+                  placeholder={isEn ? 'Class name' : 'Nom de la classe'}
+                  className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 />
                 <input
                   type="text"
                   required
                   value={schoolNameInput}
                   onChange={(e) => setSchoolNameInput(e.target.value)}
-                  placeholder="Nom de l'école"
-                  className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200"
+                  placeholder={isEn ? 'School name' : "Nom de l'école"}
+                  className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 />
                 <select
                   value={gradeLevelInput}
                   onChange={(e) =>
                     setGradeLevelInput(e.target.value as AllGradeLevel)
                   }
-                  className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                  className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 >
                   {ALL_LEVELS.map((lv) => (
                     <option key={lv} value={lv}>
@@ -740,14 +818,14 @@ export function TeacherClassHubView({
                       setClassCodeInput(e.target.value.toUpperCase())
                     }
                     placeholder="Code (PASSALE1)"
-                    className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 w-full font-mono-tabular uppercase"
+                    className="min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 w-full font-mono-tabular uppercase"
                   />
                   <button
                     type="submit"
                     disabled={busyAction === 'create-class'}
                     className="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl bg-sky-600 text-white whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    Créer
+                    {isEn ? 'Create' : 'Créer'}
                   </button>
                 </div>
               </form>
@@ -756,17 +834,22 @@ export function TeacherClassHubView({
 
           {activeClassroom && (
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              {/* LEFT: GRANDE LISTE DES ÉLÈVES & FICHE DE CLASSE */}
-              <div className="xl:col-span-7 bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-5">
+              {/* LEFT: GRANDE LISTE */}
+              <div className="xl:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-                      <Users className="w-5 h-5 text-sky-600" />
-                      <span>La Grande Liste des Élèves ({classStudents.length})</span>
+                    <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                      <Users className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                      <span>
+                        {isEn
+                          ? `Class Grande Liste (${classStudents.length})`
+                          : `La Grande Liste des Élèves (${classStudents.length})`}
+                      </span>
                     </h2>
-                    <p className="text-xs text-slate-600 mt-0.5">
-                      Les points s’affichent ici dès qu’un enfant termine son
-                      devoir à la maison.
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                      {isEn
+                        ? 'Scores update automatically here as soon as a pupil completes homework at home.'
+                        : 'Les points s’affichent ici dès qu’un enfant termine son devoir à la maison.'}
                     </p>
                   </div>
 
@@ -774,16 +857,16 @@ export function TeacherClassHubView({
                     <button
                       type="button"
                       onClick={handleDownloadClassSheet}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-sky-200 bg-sky-50 text-sky-900 active:scale-[0.98] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 active:scale-[0.98] cursor-pointer"
                     >
                       <Download className="w-4 h-4" />
-                      <span>Envoyer / CSV</span>
+                      <span>{isEn ? 'Export CSV' : 'Envoyer / CSV'}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => void handleCopyClassSheet()}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-pink-200 bg-pink-50 text-pink-900 active:scale-[0.98] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-pink-200 dark:border-pink-800 bg-pink-50 dark:bg-pink-950/60 text-pink-900 dark:text-pink-200 active:scale-[0.98] cursor-pointer"
                     >
                       {copiedRoster ? (
                         <Check className="w-4 h-4 text-emerald-600" />
@@ -791,38 +874,43 @@ export function TeacherClassHubView({
                         <Copy className="w-4 h-4" />
                       )}
                       <span>
-                        {copiedRoster ? 'Fiche copiée !' : 'Copier fiche'}
+                        {copiedRoster
+                          ? isEn
+                            ? 'Copied!'
+                            : 'Fiche copiée !'
+                          : isEn
+                            ? 'Copy sheet'
+                            : 'Copier fiche'}
                       </span>
                     </button>
                   </div>
                 </div>
 
-                {/* Add 1 student OR import roster sheet */}
                 <form
                   onSubmit={handleAddSingleStudent}
-                  className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200"
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700"
                 >
                   <input
                     type="text"
                     required
                     value={newFirst}
                     onChange={(e) => setNewFirst(e.target.value)}
-                    placeholder="Prénom de l'élève"
-                    className="sm:col-span-4 min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                    placeholder={isEn ? 'First name' : "Prénom de l'élève"}
+                    className="sm:col-span-4 min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
                   />
                   <input
                     type="text"
                     value={newLast}
                     onChange={(e) => setNewLast(e.target.value)}
-                    placeholder="Nom de famille"
-                    className="sm:col-span-4 min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                    placeholder={isEn ? 'Last name' : 'Nom de famille'}
+                    className="sm:col-span-4 min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
                   />
                   <select
                     value={newLevel}
                     onChange={(e) =>
                       setNewLevel(e.target.value as AllGradeLevel)
                     }
-                    className="sm:col-span-2 min-h-[44px] px-2.5 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                    className="sm:col-span-2 min-h-[44px] px-2.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
                   >
                     {ALL_LEVELS.map((lv) => (
                       <option key={lv} value={lv}>
@@ -833,16 +921,20 @@ export function TeacherClassHubView({
                   <button
                     type="submit"
                     disabled={busyAction === 'add-student'}
-                    className="sm:col-span-2 min-h-[44px] px-3 py-2 text-xs font-bold rounded-xl bg-slate-900 text-white active:scale-[0.98] cursor-pointer"
+                    className="sm:col-span-2 min-h-[44px] px-3 py-2 text-xs font-bold rounded-xl bg-slate-900 dark:bg-sky-600 text-white active:scale-[0.98] cursor-pointer"
                   >
-                    Ajouter
+                    {isEn ? 'Add' : 'Ajouter'}
                   </button>
                 </form>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer">
-                    <Upload className="w-4 h-4 text-sky-600" />
-                    <span>Importer fiche élèves (.csv / .txt)</span>
+                  <label className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer">
+                    <Upload className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+                    <span>
+                      {isEn
+                        ? 'Import roster (.csv / .txt)'
+                        : 'Importer fiche élèves (.csv / .txt)'}
+                    </span>
                     <input
                       type="file"
                       accept=".csv,.txt"
@@ -854,10 +946,10 @@ export function TeacherClassHubView({
                   <button
                     type="button"
                     onClick={() => setShowImportRoster((s) => !s)}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Coller une liste</span>
+                    <span>{isEn ? 'Paste a list' : 'Coller une liste'}</span>
                   </button>
 
                   {classStudents.length === 0 && (
@@ -865,33 +957,39 @@ export function TeacherClassHubView({
                       type="button"
                       disabled={busyAction === 'sample-roster'}
                       onClick={() => void handleLoadSampleRoster()}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-50 border border-amber-200 text-amber-900 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4" />
-                      <span>Charger 5 élèves exemple</span>
+                      <span>
+                        {isEn
+                          ? 'Load 5 sample pupils'
+                          : 'Charger 5 élèves exemple'}
+                      </span>
                     </button>
                   )}
                 </div>
 
                 {showImportRoster && (
-                  <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
-                    <div className="text-xs font-semibold text-sky-900">
-                      Collez vos élèves (1 par ligne, ex. : Maya Dupont, PS)
+                  <div className="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 space-y-3">
+                    <div className="text-xs font-semibold text-sky-900 dark:text-sky-200">
+                      {isEn
+                        ? 'Paste pupils (1 per line, e.g.: Maya Dupont, PS)'
+                        : 'Collez vos élèves (1 par ligne, ex. : Maya Dupont, PS)'}
                     </div>
                     <textarea
                       rows={4}
                       value={rosterPasteText}
                       onChange={(e) => setRosterPasteText(e.target.value)}
                       placeholder={'Maya Dupont, PS\nNoah Martin, PS\nLina Bernard, MS'}
-                      className="w-full p-3 text-sm rounded-xl border border-sky-200 bg-white"
+                      className="w-full p-3 text-sm rounded-xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setShowImportRoster(false)}
-                        className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-600 cursor-pointer"
+                        className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 cursor-pointer"
                       >
-                        Annuler
+                        {isEn ? 'Cancel' : 'Annuler'}
                       </button>
                       <button
                         type="button"
@@ -899,40 +997,50 @@ export function TeacherClassHubView({
                         onClick={() => void handleBatchImportStudents()}
                         className="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl bg-sky-600 text-white cursor-pointer"
                       >
-                        Importer dans la grande liste
+                        {isEn
+                          ? 'Import to Grande Liste'
+                          : 'Importer dans la grande liste'}
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Master Roster Table */}
                 {classStudents.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-slate-500 border border-dashed border-slate-200 rounded-2xl">
-                    Votre grande liste est vide. Ajoutez ou importez votre fiche
-                    d’élèves ci-dessus pour que les parents puissent se
-                    connecter.
+                  <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-2xl">
+                    {isEn
+                      ? 'Your Grande Liste is empty. Add or import your student roster above so parents can connect.'
+                      : 'Votre grande liste est vide. Ajoutez ou importez votre fiche d’élèves ci-dessus pour que les parents puissent se connecter.'}
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[580px]">
                       <thead>
-                        <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500">
-                          <th className="py-3 px-2.5">Élève</th>
+                        <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                          <th className="py-3 px-2.5">
+                            {isEn ? 'Pupil' : 'Élève'}
+                          </th>
                           <th className="py-3 px-2.5">Parent</th>
-                          <th className="py-3 px-2.5">Dernier devoir</th>
-                          <th className="py-3 px-2.5 text-right">Note</th>
+                          <th className="py-3 px-2.5">
+                            {isEn ? 'Last homework' : 'Dernier devoir'}
+                          </th>
+                          <th className="py-3 px-2.5 text-right">
+                            {isEn ? 'Score' : 'Note'}
+                          </th>
                           <th className="py-3 px-2.5 text-right">Total</th>
                           <th className="py-3 px-2.5 text-right">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 text-sm">
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                         {classStudents.map((stu) => (
-                          <tr key={stu.id} className="hover:bg-slate-50/70">
+                          <tr
+                            key={stu.id}
+                            className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
+                          >
                             <td className="py-3 px-2.5">
-                              <div className="font-semibold text-slate-900">
+                              <div className="font-semibold text-slate-900 dark:text-slate-100">
                                 {stu.fullName}
                               </div>
-                              <div className="text-xs text-slate-500">
+                              <div className="text-xs text-slate-500 dark:text-slate-400">
                                 {LEVEL_LABELS[stu.level] ?? stu.level}
                               </div>
                             </td>
@@ -940,28 +1048,30 @@ export function TeacherClassHubView({
                               <span
                                 className={
                                   stu.parentUid
-                                    ? 'font-semibold text-emerald-700'
-                                    : 'text-slate-500'
+                                    ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+                                    : 'text-slate-500 dark:text-slate-400'
                                 }
                               >
                                 {stu.parentUid
                                   ? stu.parentLabel
-                                  : 'En attente'}
+                                  : isEn
+                                    ? 'Pending'
+                                    : 'En attente'}
                               </span>
                             </td>
-                            <td className="py-3 px-2.5 text-xs text-slate-600">
+                            <td className="py-3 px-2.5 text-xs text-slate-600 dark:text-slate-400">
                               {stu.lastHomeworkTitle || '—'}
                             </td>
                             <td className="py-3 px-2.5 text-right font-mono-tabular font-bold">
                               {stu.latestScore >= 0 ? (
-                                <span className="text-pink-700">
+                                <span className="text-pink-700 dark:text-pink-400">
                                   {stu.latestScore} / 5
                                 </span>
                               ) : (
                                 <span className="text-slate-400">—</span>
                               )}
                             </td>
-                            <td className="py-3 px-2.5 text-right font-mono-tabular font-bold text-amber-700">
+                            <td className="py-3 px-2.5 text-right font-mono-tabular font-bold text-amber-700 dark:text-amber-400">
                               {stu.totalPoints} ★
                             </td>
                             <td className="py-3 px-2.5 text-right">
@@ -973,8 +1083,8 @@ export function TeacherClassHubView({
                                     stu.id
                                   )
                                 }
-                                aria-label={`Supprimer ${stu.fullName}`}
-                                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                                aria-label={`Delete ${stu.fullName}`}
+                                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -987,30 +1097,30 @@ export function TeacherClassHubView({
                 )}
               </div>
 
-              {/* RIGHT: DÉPLOYER UN DEVOIR EN IMPORTANT + HISTORIQUE */}
+              {/* RIGHT: DEPLOY HOMEWORK */}
               <div className="xl:col-span-5 space-y-6">
                 <form
                   onSubmit={handleDeployHomework}
-                  className="bg-white border-2 border-pink-200 rounded-3xl p-5 sm:p-6 space-y-4"
+                  className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h2 className="font-display text-xl font-bold text-slate-900">
-                        Déployer un devoir à la maison
-                      </h2>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        Importez une fiche de devoir ou rédigez-la puis envoyez
-                        l’alerte aux parents connectés.
-                      </p>
-                    </div>
+                  <div>
+                    <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
+                      {isEn
+                        ? 'Deploy homework to families'
+                        : 'Déployer un devoir à la maison'}
+                    </h2>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                      {isEn
+                        ? 'Import a homework sheet or write one, then alert all linked parents.'
+                        : 'Importez une fiche de devoir ou rédigez-la puis envoyez l’alerte aux parents connectés.'}
+                    </p>
                   </div>
 
-                  {/* Import homework file */}
-                  <label className="flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-2xl border-2 border-dashed border-sky-300 bg-sky-50/60 text-xs font-bold text-sky-800 hover:bg-sky-50 active:scale-[0.98] transition-all cursor-pointer">
+                  <label className="flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-2xl border-2 border-dashed border-sky-300 dark:border-sky-800 bg-sky-50/60 dark:bg-sky-950/40 text-xs font-bold text-sky-800 dark:text-sky-200 hover:bg-sky-50 dark:hover:bg-sky-950/60 active:scale-[0.98] transition-all cursor-pointer">
                     <FileUp className="w-4 h-4" />
                     <span>
-                      Importer un devoir (.txt, .md, .csv, .json) —{' '}
-                      {hwImportedSource}
+                      {isEn ? 'Import homework' : 'Importer un devoir'} (.txt,
+                      .md, .csv, .json) — {hwImportedSource}
                     </span>
                     <input
                       type="file"
@@ -1022,17 +1132,17 @@ export function TeacherClassHubView({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Matière
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        {isEn ? 'Subject' : 'Matière'}
                       </label>
                       <select
                         value={hwDomain}
                         onChange={(e) =>
                           setHwDomain(e.target.value as DomainId)
                         }
-                        className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                       >
-                        {MATERNELLE_DOMAINS.map((d) => (
+                        {domains.map((d) => (
                           <option key={d.id} value={d.id}>
                             {d.title}
                           </option>
@@ -1041,22 +1151,26 @@ export function TeacherClassHubView({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Niveau
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        {isEn ? 'Level' : 'Niveau'}
                       </label>
                       <select
                         value={hwLevel}
                         onChange={(e) =>
                           setHwLevel(e.target.value as DifficultyLevel)
                         }
-                        className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                       >
                         {DIFFICULTY_ORDER.map((lv) => (
                           <option key={lv} value={lv}>
                             {lv === 'simple'
-                              ? '1. Simple'
+                              ? isEn
+                                ? '1. Easy'
+                                : '1. Simple'
                               : lv === 'intermediaire'
-                                ? '2. Intermédiaire'
+                                ? isEn
+                                  ? '2. Intermediate'
+                                  : '2. Intermédiaire'
                                 : '3. Expert'}
                           </option>
                         ))}
@@ -1066,15 +1180,17 @@ export function TeacherClassHubView({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Destinataire
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        {isEn ? 'Recipient' : 'Destinataire'}
                       </label>
                       <select
                         value={hwTargetStudentId}
                         onChange={(e) => setHwTargetStudentId(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                       >
-                        <option value="ALL">Toute la classe</option>
+                        <option value="ALL">
+                          {isEn ? 'Whole class' : 'Toute la classe'}
+                        </option>
                         {classStudents.map((s) => (
                           <option key={s.id} value={s.id}>
                             {s.fullName}
@@ -1084,44 +1200,50 @@ export function TeacherClassHubView({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Pour quand ?
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        {isEn ? 'Due date' : 'Pour quand ?'}
                       </label>
                       <input
                         type="text"
                         required
                         value={hwDueLabel}
                         onChange={(e) => setHwDueLabel(e.target.value)}
-                        placeholder="Ex. : Pour jeudi"
-                        className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200"
+                        placeholder={isEn ? 'e.g. For Thursday' : 'Ex. : Pour jeudi'}
+                        className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Titre du devoir *
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      {isEn ? 'Homework title *' : 'Titre du devoir *'}
                     </label>
                     <input
                       type="text"
                       required
                       value={hwTitle}
                       onChange={(e) => setHwTitle(e.target.value)}
-                      placeholder="Ex. : Compter jusqu'à 5 et reconnaître le rond"
-                      className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200"
+                      placeholder={
+                        isEn
+                          ? 'e.g. Count to 5 and spot the circle'
+                          : "Ex. : Compter jusqu'à 5 et reconnaître le rond"
+                      }
+                      className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Consigne pour l’enfant et les parents
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      {isEn
+                        ? 'Instructions for child and parents'
+                        : 'Consigne pour l’enfant et les parents'}
                     </label>
                     <textarea
                       rows={3}
                       required
                       value={hwInstructions}
                       onChange={(e) => setHwInstructions(e.target.value)}
-                      className="w-full p-3 text-sm rounded-xl border border-slate-200"
+                      className="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                     />
                   </div>
 
@@ -1131,38 +1253,48 @@ export function TeacherClassHubView({
                     className="w-full min-h-[50px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold rounded-2xl bg-gradient-to-r from-pink-600 to-sky-600 text-white active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Déployer le devoir et appeler les parents</span>
+                    <span>
+                      {isEn
+                        ? 'Deploy homework & alert parents'
+                        : 'Déployer le devoir et appeler les parents'}
+                    </span>
                   </button>
                 </form>
 
-                {/* Active Homeworks + Recent Submissions */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-5 space-y-4">
-                  <h3 className="font-display text-lg font-bold text-slate-900">
-                    Devoirs déployés ({classHomeworks.length})
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-4">
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+                    {isEn ? 'Deployed homework' : 'Devoirs déployés'} (
+                    {classHomeworks.length})
                   </h3>
                   {classHomeworks.length === 0 ? (
-                    <p className="text-xs text-slate-500">
-                      Aucun devoir déployé pour cette classe.
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {isEn
+                        ? 'No homework deployed for this class yet.'
+                        : 'Aucun devoir déployé pour cette classe.'}
                     </p>
                   ) : (
                     <div className="space-y-2.5">
                       {classHomeworks.slice(0, 6).map((hw) => (
                         <div
                           key={hw.id}
-                          className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3"
+                          className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 flex items-start justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-pink-700">
+                            <div className="text-xs font-semibold text-pink-700 dark:text-pink-400">
                               {hw.domainId.toUpperCase()} · {hw.level} ·{' '}
                               {hw.dueDateLabel}
                             </div>
-                            <div className="font-semibold text-sm text-slate-900 truncate">
+                            <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
                               {hw.title}
                             </div>
-                            <div className="text-xs text-slate-500 mt-0.5">
+                            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                               {hw.status === 'archived'
-                                ? 'Archivé'
-                                : 'Actif à la maison'}
+                                ? isEn
+                                  ? 'Archived'
+                                  : 'Archivé'
+                                : isEn
+                                  ? 'Active at home'
+                                  : 'Actif à la maison'}
                             </div>
                           </div>
                           {hw.status === 'active' && (
@@ -1171,9 +1303,9 @@ export function TeacherClassHubView({
                               onClick={() =>
                                 void archiveHomework(activeClassroom.id, hw.id)
                               }
-                              className="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 cursor-pointer shrink-0"
+                              className="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 cursor-pointer shrink-0"
                             >
-                              Archiver
+                              {isEn ? 'Archive' : 'Archiver'}
                             </button>
                           )}
                         </div>
@@ -1182,19 +1314,21 @@ export function TeacherClassHubView({
                   )}
 
                   {classSubmissions.length > 0 && (
-                    <div className="pt-3 border-t border-slate-100 space-y-2">
-                      <div className="text-xs font-bold text-emerald-800">
-                        Derniers résultats reçus en direct
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                      <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                        {isEn
+                          ? 'Latest live results received'
+                          : 'Derniers résultats reçus en direct'}
                       </div>
                       {classSubmissions.slice(0, 5).map((sub) => (
                         <div
                           key={sub.id}
-                          className="flex items-center justify-between text-xs bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2"
+                          className="flex items-center justify-between text-xs bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl px-3 py-2"
                         >
-                          <span className="font-semibold text-slate-900 truncate">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
                             {sub.studentName} · {sub.homeworkTitle}
                           </span>
-                          <span className="font-mono-tabular font-bold text-emerald-800 shrink-0 ml-2">
+                          <span className="font-mono-tabular font-bold text-emerald-800 dark:text-emerald-300 shrink-0 ml-2">
                             {sub.score} / {sub.maxScore} ★
                           </span>
                         </div>

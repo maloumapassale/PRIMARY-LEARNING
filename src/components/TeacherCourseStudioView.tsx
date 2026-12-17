@@ -14,7 +14,9 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useState } from 'react';
-import { DifficultyLevel, DomainId, MATERNELLE_DOMAINS } from '../data/maternelleDomains';
+import { useAppPreferences } from '../contexts/AppPreferencesContext';
+import { DifficultyLevel, DomainId } from '../data/maternelleDomains';
+import { getLocalizedDomains } from '../data/maternelleDomainsEn';
 import {
   deleteStructuredCourse,
   deployHomework,
@@ -48,13 +50,12 @@ function simplifyForChildren(rawLine: string, idx: number, total: number): Struc
   const colonIdx = cleaned.indexOf(':');
   if (colonIdx > 2 && colonIdx < 28) {
     const prefix = cleaned.slice(0, colonIdx).trim();
-    if (/trimestre|période|mois|semaine|unité|chapitre/i.test(prefix)) {
+    if (/trimestre|période|mois|semaine|unité|chapitre|term|unit/i.test(prefix)) {
       period = prefix;
       body = cleaned.slice(colonIdx + 1).trim();
     }
   }
 
-  // Build concise kid-friendly title & concrete explanation
   const shortWords = body.split(/\s+/).slice(0, 7).join(' ');
   const title = shortWords.length < body.length ? `${shortWords}…` : shortWords;
 
@@ -108,6 +109,10 @@ export function TeacherCourseStudioView({
   activeClassroom,
   savedCourses,
 }: TeacherCourseStudioViewProps) {
+  const { lang } = useAppPreferences();
+  const isEn = lang === 'en';
+  const domains = getLocalizedDomains(lang);
+
   const [courseTitle, setCourseTitle] = useState(
     'Programme de l’année · Découverte joyeuse'
   );
@@ -122,7 +127,7 @@ export function TeacherCourseStudioView({
       .map((line, i, arr) => simplifyForChildren(line, i, arr.length))
   );
   const [summaryForKids, setSummaryForKids] = useState(
-    'Suis les fleurs étape par étape avec Camille et Léo pour réussir toute ton année !'
+    'Suis les fleurs étape par étape avec Bolide et Sami pour réussir toute ton année !'
   );
   const [activePreviewIdx, setActivePreviewIdx] = useState(0);
   const [previewTab, setPreviewTab] = useState<'etude' | 'quiz'>('etude');
@@ -139,7 +144,7 @@ export function TeacherCourseStudioView({
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'fr-FR';
+      utter.lang = isEn ? 'en-US' : 'fr-FR';
       utter.rate = 0.94;
       window.speechSynthesis.speak(utter);
     } catch {
@@ -181,7 +186,9 @@ export function TeacherCourseStudioView({
     setActivePreviewIdx(0);
     setPreviewTab('etude');
     showToast(
-      `Programme structuré en ${structured.length} leçons simples adaptées aux élèves !`
+      isEn
+        ? `Syllabus structured into ${structured.length} child-friendly steps!`
+        : `Programme structuré en ${structured.length} leçons simples adaptées aux élèves !`
     );
   };
 
@@ -200,7 +207,11 @@ export function TeacherCourseStudioView({
 
   const handleSaveToClassroom = async () => {
     if (!activeClassroom) {
-      showToast('Créez ou sélectionnez d’abord votre classe dans « Grande Liste & Devoirs ».');
+      showToast(
+        isEn
+          ? 'Create or select your class first in “Grande Liste & Homework”.'
+          : 'Créez ou sélectionnez d’abord votre classe dans « Grande Liste & Devoirs ».'
+      );
       return;
     }
     setBusy(true);
@@ -212,7 +223,11 @@ export function TeacherCourseStudioView({
         summaryForKids,
         units: units.map(encodeUnit),
       });
-      showToast('Cours annuel enregistré dans votre environnement de classe !');
+      showToast(
+        isEn
+          ? 'Annual course saved to your class workspace!'
+          : 'Cours annuel enregistré dans votre environnement de classe !'
+      );
     } finally {
       setBusy(false);
     }
@@ -220,7 +235,11 @@ export function TeacherCourseStudioView({
 
   const handleDeployUnitAsHomework = async (unit: StructuredCourseUnit) => {
     if (!activeClassroom) {
-      showToast('Créez d’abord votre classe pour envoyer un devoir aux parents.');
+      showToast(
+        isEn
+          ? 'Create your class first to send homework to parents.'
+          : 'Créez d’abord votre classe pour envoyer un devoir aux parents.'
+      );
       return;
     }
     setBusy(true);
@@ -235,7 +254,9 @@ export function TeacherCourseStudioView({
         targetStudentId: 'ALL',
       });
       showToast(
-        `Leçon « ${unit.title} » déployée aux parents connectés !`
+        isEn
+          ? `Lesson “${unit.title}” deployed to linked parents!`
+          : `Leçon « ${unit.title} » déployée aux parents connectés !`
       );
     } finally {
       setBusy(false);
@@ -243,7 +264,7 @@ export function TeacherCourseStudioView({
   };
 
   const activeDomain =
-    MATERNELLE_DOMAINS.find((d) => d.id === domainId) ?? MATERNELLE_DOMAINS[0];
+    domains.find((d) => d.id === domainId) ?? domains[0];
   const selectedUnit = units[activePreviewIdx] ?? units[0];
 
   return (
@@ -251,7 +272,7 @@ export function TeacherCourseStudioView({
       {toast && (
         <div
           role="status"
-          className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-900"
+          className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-sm font-semibold text-emerald-900 dark:text-emerald-200"
         >
           {toast}
         </div>
@@ -260,25 +281,33 @@ export function TeacherCourseStudioView({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* LEFT: TEACHER WORKSPACE & ANNUAL WORK STRUCTURER */}
         <div className="xl:col-span-7 space-y-5">
-          <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
             <div>
-              <div className="text-xs font-bold text-pink-700">
-                Environnement de travail Enseignant
+              <div className="text-xs font-bold text-pink-700 dark:text-pink-400">
+                {isEn
+                  ? 'Teacher Course Workspace'
+                  : 'Environnement de travail Enseignant'}
               </div>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
-                Envoyez votre travail de l’année pour le structurer simplement
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                {isEn
+                  ? 'Send your annual syllabus to structure it simply'
+                  : 'Envoyez votre travail de l’année pour le structurer simplement'}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Importez votre programme annuel (ou collez vos chapitres) :
-                Passale le découpe en cours clairs, adaptés aux enfants, et
-                affiche le rendu exact en mode Android juste à côté.
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                {isEn
+                  ? 'Import your yearly plan (or paste chapters): Passale breaks it into child-friendly steps and previews the Android layout live.'
+                  : 'Importez votre programme annuel (ou collez vos chapitres) : Passale le découpe en cours clairs, adaptés aux enfants, et affiche le rendu exact en mode Android juste à côté.'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/70 text-sky-900 hover:bg-sky-50 cursor-pointer">
+              <label className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl border-2 border-dashed border-sky-300 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 text-sky-900 dark:text-sky-200 hover:bg-sky-50 dark:hover:bg-sky-950/60 cursor-pointer">
                 <FileUp className="w-4 h-4" />
-                <span>Importer mon programme (.txt, .md, .csv)</span>
+                <span>
+                  {isEn
+                    ? 'Import syllabus (.txt, .md, .csv)'
+                    : 'Importer mon programme (.txt, .md, .csv)'}
+                </span>
                 <input
                   type="file"
                   accept=".txt,.md,.csv"
@@ -293,35 +322,35 @@ export function TeacherCourseStudioView({
                   setRawAnnualWork(SAMPLE_ANNUAL_WORK);
                   handleStructureAnnualWork(SAMPLE_ANNUAL_WORK);
                 }}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Programme exemple</span>
+                <span>{isEn ? 'Sample syllabus' : 'Programme exemple'}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Nom du cours annuel
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {isEn ? 'Annual course title' : 'Nom du cours annuel'}
                 </label>
                 <input
                   type="text"
                   value={courseTitle}
                   onChange={(e) => setCourseTitle(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Matière
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {isEn ? 'Subject' : 'Matière'}
                 </label>
                 <select
                   value={domainId}
                   onChange={(e) => setDomainId(e.target.value as DomainId)}
-                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 >
-                  {MATERNELLE_DOMAINS.map((d) => (
+                  {domains.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.title}
                     </option>
@@ -332,26 +361,26 @@ export function TeacherCourseStudioView({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Niveau de classe
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {isEn ? 'Class level' : 'Niveau de classe'}
                 </label>
                 <select
                   value={gradeLevel}
                   onChange={(e) =>
                     setGradeLevel(e.target.value as AllGradeLevel)
                   }
-                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 >
                   {(
                     [
-                      { value: 'PS', label: 'Petite Section' },
-                      { value: 'MS', label: 'Moyenne Section' },
-                      { value: 'GS', label: 'Grande Section' },
-                      { value: 'CP', label: 'CP' },
-                      { value: 'CE1', label: 'CE1' },
-                      { value: 'CE2', label: 'CE2' },
-                      { value: 'CM1', label: 'CM1' },
-                      { value: 'CM2', label: 'CM2' },
+                      { value: 'PS', label: isEn ? 'Nursery' : 'Petite Section' },
+                      { value: 'MS', label: isEn ? 'Pre-K' : 'Moyenne Section' },
+                      { value: 'GS', label: isEn ? 'Kindergarten' : 'Grande Section' },
+                      { value: 'CP', label: isEn ? 'Grade 1' : 'CP' },
+                      { value: 'CE1', label: isEn ? 'Grade 2' : 'CE1' },
+                      { value: 'CE2', label: isEn ? 'Grade 3' : 'CE2' },
+                      { value: 'CM1', label: isEn ? 'Grade 4' : 'CM1' },
+                      { value: 'CM2', label: isEn ? 'Grade 5' : 'CM2' },
                     ] as const
                   ).map((lv) => (
                     <option key={lv.value} value={lv.value}>
@@ -361,28 +390,36 @@ export function TeacherCourseStudioView({
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Mot d’accueil simple pour les élèves
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {isEn
+                    ? 'Simple welcome note for children'
+                    : 'Mot d’accueil simple pour les élèves'}
                 </label>
                 <input
                   type="text"
                   value={summaryForKids}
                   onChange={(e) => setSummaryForKids(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200"
+                  className="w-full min-h-[44px] px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Votre travail de l’année (1 ligne par notion ou trimestre)
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                {isEn
+                  ? 'Your annual work (1 line per topic or term)'
+                  : 'Votre travail de l’année (1 ligne par notion ou trimestre)'}
               </label>
               <textarea
                 rows={5}
                 value={rawAnnualWork}
                 onChange={(e) => setRawAnnualWork(e.target.value)}
-                placeholder="Collez ici les objectifs ou chapitres de votre année..."
-                className="w-full p-3 text-sm rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white"
+                placeholder={
+                  isEn
+                    ? 'Paste your annual objectives or chapters here...'
+                    : 'Collez ici les objectifs ou chapitres de votre année...'
+                }
+                className="w-full p-3 text-sm rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800"
               />
             </div>
 
@@ -390,10 +427,14 @@ export function TeacherCourseStudioView({
               <button
                 type="button"
                 onClick={() => handleStructureAnnualWork()}
-                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold rounded-2xl bg-slate-900 text-white active:scale-[0.98] transition-all cursor-pointer"
+                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold rounded-2xl bg-slate-900 dark:bg-sky-600 text-white active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-amber-400" />
-                <span>Structurer en cours simple</span>
+                <span>
+                  {isEn
+                    ? 'Structure into simple course'
+                    : 'Structurer en cours simple'}
+                </span>
               </button>
 
               <button
@@ -403,22 +444,25 @@ export function TeacherCourseStudioView({
                 className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold rounded-2xl bg-gradient-to-r from-pink-600 to-sky-600 text-white active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Save className="w-4 h-4" />
-                <span>Enregistrer dans ma classe</span>
+                <span>
+                  {isEn ? 'Save to my class' : 'Enregistrer dans ma classe'}
+                </span>
               </button>
             </div>
           </div>
 
-          {/* Saved Courses in Workspace */}
           {savedCourses.length > 0 && (
-            <div className="bg-white border border-slate-200 rounded-3xl p-5 space-y-3">
-              <h3 className="font-display text-lg font-bold text-slate-900">
-                Cours enregistrés dans votre environnement ({savedCourses.length})
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 space-y-3">
+              <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+                {isEn
+                  ? `Saved courses in workspace (${savedCourses.length})`
+                  : `Cours enregistrés dans votre environnement (${savedCourses.length})`}
               </h3>
               <div className="space-y-2.5">
                 {savedCourses.map((crs) => (
                   <div
                     key={crs.id}
-                    className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3"
+                    className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 flex items-center justify-between gap-3"
                   >
                     <button
                       type="button"
@@ -432,11 +476,11 @@ export function TeacherCourseStudioView({
                       }}
                       className="text-left min-w-0 flex-1 cursor-pointer"
                     >
-                      <div className="text-xs font-bold text-sky-700">
+                      <div className="text-xs font-bold text-sky-700 dark:text-sky-400">
                         {crs.gradeLevel} · {crs.domainId.toUpperCase()} ·{' '}
-                        {crs.units.length} étapes
+                        {crs.units.length} {isEn ? 'steps' : 'étapes'}
                       </div>
-                      <div className="font-semibold text-sm text-slate-900 truncate">
+                      <div className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
                         {crs.courseTitle}
                       </div>
                     </button>
@@ -446,7 +490,7 @@ export function TeacherCourseStudioView({
                         onClick={() =>
                           void deleteStructuredCourse(activeClassroom.id, crs.id)
                         }
-                        aria-label={`Supprimer ${crs.courseTitle}`}
+                        aria-label={`Delete ${crs.courseTitle}`}
                         className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-red-600 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -459,37 +503,39 @@ export function TeacherCourseStudioView({
           )}
         </div>
 
-        {/* RIGHT: LIVE ANDROID PREVIEW ("MÊME STRUCTURE EN MODE ANDROID") */}
+        {/* RIGHT: LIVE ANDROID PREVIEW */}
         <div className="xl:col-span-5 flex flex-col items-center space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-            <Smartphone className="w-4 h-4 text-sky-600" />
-            <span>Aperçu réel en mode Android pour l’élève</span>
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+            <Smartphone className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+            <span>
+              {isEn
+                ? 'Live Android mobile preview for pupils'
+                : 'Aperçu réel en mode Android pour l’élève'}
+            </span>
           </div>
 
-          {/* Android Device Frame */}
-          <div className="w-full max-w-[375px] rounded-[2.25rem] border-[8px] border-slate-900 bg-gradient-to-br from-pink-50 via-white to-sky-50 overflow-hidden shadow-xl flex flex-col">
-            {/* Android App Bar */}
-            <div className="h-12 px-3 bg-white/95 border-b border-pink-200 flex items-center justify-between gap-2">
+          <div className="w-full max-w-[375px] rounded-[2.25rem] border-[8px] border-slate-900 dark:border-slate-700 bg-gradient-to-br from-pink-50 via-white to-sky-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 overflow-hidden shadow-xl flex flex-col">
+            <div className="h-12 px-3 bg-white/95 dark:bg-slate-900/95 border-b border-pink-200 dark:border-slate-800 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <ArrowLeft className="w-4 h-4 text-slate-600 shrink-0" />
-                <img
-                  src="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
-                  alt="Passale"
-                  className="w-5 h-5 object-contain mix-blend-multiply shrink-0"
-                />
-                <span className="font-display text-sm font-bold text-slate-900 truncate">
+                <ArrowLeft className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                <span className="w-5 h-5 rounded dark:bg-white/95 dark:p-0.5 flex items-center justify-center shrink-0">
+                  <img
+                    src="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
+                    alt="Passale"
+                    className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
+                  />
+                </span>
+                <span className="font-display text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
                   Passale · {gradeLevel}
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-pink-700 shrink-0">
+              <span className="text-[11px] font-bold text-pink-700 dark:text-pink-400 shrink-0">
                 {activeDomain.title}
               </span>
             </div>
 
-            {/* Android Scrollable Content */}
             <div className="p-3.5 space-y-3.5 max-h-[560px] overflow-y-auto">
-              {/* Domain Floral Banner */}
-              <div className="relative rounded-2xl overflow-hidden border border-pink-200 bg-white">
+              <div className="relative rounded-2xl overflow-hidden border border-pink-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                 <img
                   src={activeDomain.imageUrl}
                   alt={activeDomain.title}
@@ -502,13 +548,13 @@ export function TeacherCourseStudioView({
                   <FlowerBlossom variant="blue" className="w-6 h-6" />
                 </div>
                 <div className="p-3">
-                  <div className="text-[11px] font-bold text-pink-700">
-                    Cours adapté · {gradeLevel}
+                  <div className="text-[11px] font-bold text-pink-700 dark:text-pink-400">
+                    {isEn ? 'Adapted lesson' : 'Cours adapté'} · {gradeLevel}
                   </div>
-                  <div className="font-display text-base font-bold text-slate-900 leading-snug">
+                  <div className="font-display text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
                     {courseTitle}
                   </div>
-                  <p className="text-xs text-slate-600 mt-1">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                     {summaryForKids}
                   </p>
                 </div>
@@ -516,7 +562,6 @@ export function TeacherCourseStudioView({
 
               {previewTab === 'etude' ? (
                 <>
-                  {/* Structured Child-Friendly Units as Android Touch Cards */}
                   <div className="space-y-2">
                     {units.map((u, idx) => {
                       const isPink = idx % 2 === 0;
@@ -532,9 +577,9 @@ export function TeacherCourseStudioView({
                           className={`w-full min-h-[60px] p-3 rounded-2xl border-2 text-left transition-all active:scale-[0.98] flex items-start gap-2.5 cursor-pointer ${
                             isActive
                               ? isPink
-                                ? 'bg-pink-50 border-pink-400'
-                                : 'bg-sky-50 border-sky-400'
-                              : 'bg-white border-slate-200'
+                                ? 'bg-pink-50 dark:bg-pink-950/50 border-pink-400 dark:border-pink-600'
+                                : 'bg-sky-50 dark:bg-sky-950/50 border-sky-400 dark:border-sky-600'
+                              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'
                           }`}
                         >
                           <span
@@ -545,22 +590,26 @@ export function TeacherCourseStudioView({
                             {idx + 1}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="text-[10px] font-bold text-slate-500">
+                            <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                               {u.period} ·{' '}
                               {u.level === 'simple'
-                                ? 'Simple'
+                                ? isEn
+                                  ? 'Easy'
+                                  : 'Simple'
                                 : u.level === 'intermediaire'
-                                  ? 'Intermédiaire'
+                                  ? isEn
+                                    ? 'Intermediate'
+                                    : 'Intermédiaire'
                                   : 'Expert'}
                             </div>
-                            <div className="font-display text-sm font-bold text-slate-900">
+                            <div className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
                               {u.title}
                             </div>
-                            <div className="text-xs text-slate-600 mt-0.5 leading-snug">
+                            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
                               {u.kidExplanation}
                             </div>
                           </div>
-                          <Volume2 className="w-4 h-4 text-sky-600 shrink-0 mt-1" />
+                          <Volume2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0 mt-1" />
                         </button>
                       );
                     })}
@@ -574,7 +623,11 @@ export function TeacherCourseStudioView({
                         className="w-full min-h-[46px] rounded-2xl bg-gradient-to-r from-pink-600 to-sky-600 text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
                       >
                         <PlayCircle className="w-4 h-4" />
-                        <span>Tester l’écran Quiz Android</span>
+                        <span>
+                          {isEn
+                            ? 'Test Android Quiz screen'
+                            : 'Tester l’écran Quiz Android'}
+                        </span>
                       </button>
 
                       {activeClassroom && (
@@ -584,41 +637,61 @@ export function TeacherCourseStudioView({
                           onClick={() =>
                             void handleDeployUnitAsHomework(selectedUnit)
                           }
-                          className="w-full min-h-[44px] rounded-2xl border border-sky-300 bg-sky-50 text-sky-900 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer"
+                          className="w-full min-h-[44px] rounded-2xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer"
                         >
                           <Send className="w-3.5 h-3.5" />
-                          <span>Envoyer l’étape {activePreviewIdx + 1} en devoir</span>
+                          <span>
+                            {isEn
+                              ? `Send step ${activePreviewIdx + 1} as homework`
+                              : `Envoyer l’étape ${activePreviewIdx + 1} en devoir`}
+                          </span>
                         </button>
                       )}
                     </div>
                   )}
                 </>
               ) : (
-                /* Quiz Preview inside Android Frame */
-                <div className="bg-white border-2 border-pink-200 rounded-2xl p-3.5 space-y-3">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-pink-700">
-                    <span>Question 1 de Camille · {selectedUnit?.period}</span>
+                <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-pink-800 rounded-2xl p-3.5 space-y-3">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-pink-700 dark:text-pink-400">
+                    <span>
+                      {isEn ? 'Bolide Question 1' : 'Question 1 de Bolide'} ·{' '}
+                      {selectedUnit?.period}
+                    </span>
                     <button
                       type="button"
                       onClick={() => setPreviewTab('etude')}
-                      className="text-sky-700 underline cursor-pointer"
+                      className="text-sky-700 dark:text-sky-400 underline cursor-pointer"
                     >
-                      Retour cours
+                      {isEn ? 'Back to lesson' : 'Retour cours'}
                     </button>
                   </div>
-                  <div className="font-display text-sm font-bold text-slate-900">
-                    As-tu bien compris : « {selectedUnit?.title} » ?
+                  <div className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {isEn
+                      ? `Did you understand: “${selectedUnit?.title}”?`
+                      : `As-tu bien compris : « ${selectedUnit?.title} » ?`}
                   </div>
                   <div className="space-y-2">
-                    {[
-                      'Oui, j’ai compris l’exemple simple !',
-                      'Je veux réécouter avec Léo',
-                    ].map((opt, i) => (
+                    {(isEn
+                      ? [
+                          'Yes, I understood the simple example!',
+                          'I want to listen again with Sami',
+                        ]
+                      : [
+                          'Oui, j’ai compris l’exemple simple !',
+                          'Je veux réécouter avec Sami',
+                        ]
+                    ).map((opt, i) => (
                       <button
                         key={opt}
                         type="button"
-                        onClick={() => speakPreview('Bravo ! Tu progresses vite !')}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-pink-200 bg-pink-50/40 text-left text-xs font-semibold text-slate-900 flex items-center justify-between cursor-pointer"
+                        onClick={() =>
+                          speakPreview(
+                            isEn
+                              ? 'Great job! You are learning fast!'
+                              : 'Bravo ! Tu progresses vite !'
+                          )
+                        }
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-pink-200 dark:border-pink-900 bg-pink-50/40 dark:bg-pink-950/30 text-left text-xs font-semibold text-slate-900 dark:text-slate-100 flex items-center justify-between cursor-pointer"
                       >
                         <span>
                           {i === 0 ? '★ ' : ''}
@@ -632,13 +705,16 @@ export function TeacherCourseStudioView({
               )}
             </div>
 
-            {/* Android Material 3 Fixed Bottom Nav Preview */}
-            <div className="h-14 bg-white border-t border-pink-200 grid grid-cols-4 items-center px-1">
+            <div className="h-14 bg-white dark:bg-slate-900 border-t border-pink-200 dark:border-slate-800 grid grid-cols-4 items-center px-1">
               {[
-                { label: 'Accueil', icon: Home, active: false },
-                { label: 'Matières', icon: LayoutGrid, active: false },
+                { label: isEn ? 'Home' : 'Accueil', icon: Home, active: false },
                 {
-                  label: 'Étudier',
+                  label: isEn ? 'Subjects' : 'Matières',
+                  icon: LayoutGrid,
+                  active: false,
+                },
+                {
+                  label: isEn ? 'Study' : 'Étudier',
                   icon: BookOpen,
                   active: previewTab === 'etude',
                 },
@@ -663,14 +739,14 @@ export function TeacherCourseStudioView({
                       className={`w-10 h-5 rounded-full flex items-center justify-center ${
                         nav.active
                           ? isPink
-                            ? 'bg-pink-100 text-pink-700'
-                            : 'bg-sky-100 text-sky-700'
+                            ? 'bg-pink-100 dark:bg-pink-950/70 text-pink-700 dark:text-pink-300'
+                            : 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300'
                           : 'text-slate-400'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-600 mt-0.5">
+                    <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400 mt-0.5">
                       {nav.label}
                     </span>
                   </button>

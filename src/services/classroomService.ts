@@ -473,7 +473,7 @@ export async function deployHomework(
   const safeInstructions = clampStr(
     input.instructions,
     500,
-    'Écoute bien la leçon avec Camille et Léo puis termine le quiz.'
+    'Écoute bien la leçon avec Bolide et Sami puis termine le quiz.'
   );
   const targetId = sanitizeId(input.targetStudentId || 'ALL');
 

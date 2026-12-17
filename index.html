@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0284c7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Passale" />
     <title>Passale — École maternelle &amp; primaire</title>
     <meta
       name="description"
@@ -11,14 +16,16 @@
     <meta property="og:title" content="Passale — École maternelle &amp; primaire" />
     <meta
       property="og:description"
-      content="Passale : apprendre en s'amusant avec Camille et Léo en maternelle et des outils simples pour le primaire."
+      content="Passale : apprendre en s'amusant avec Bolide et Sami en maternelle et des outils simples pour le primaire."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link
       rel="icon"
       type="image/png"
-      href="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
+      href="/pwa-192x192.png"
     />
     <link
       rel="preload"
@@ -28,17 +35,17 @@
     <link
       rel="preload"
       as="image"
-      href="/src/assets/images/accueil_enfants_maternelle_1797434579477.jpg"
+      href="/src/assets/images/welcome_truck_scene_1797499810354.jpg"
     />
     <link
       rel="preload"
       as="image"
-      href="/src/assets/images/fille_accueil_maternelle_1797434580004.jpg"
+      href="/src/assets/images/talking_truck_avatar_1797499810505.jpg"
     />
     <link
       rel="preload"
       as="image"
-      href="/src/assets/images/garcon_accueil_maternelle_1797434582197.jpg"
+      href="/src/assets/images/boy_driver_avatar_1797499810058.jpg"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,7 +54,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-sky-100 selection:text-sky-900">
+  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-sky-100 selection:text-sky-900 dark:selection:bg-sky-900 dark:selection:text-sky-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

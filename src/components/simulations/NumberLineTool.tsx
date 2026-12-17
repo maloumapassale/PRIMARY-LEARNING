@@ -1,5 +1,6 @@
 import { ArrowRight, RotateCcw, Shuffle } from 'lucide-react';
 import { useState } from 'react';
+import { useAppPreferences } from '../../contexts/AppPreferencesContext';
 
 interface NumberLineToolProps {
   projectionMode?: boolean;
@@ -15,10 +16,12 @@ interface JumpStep {
 function computeMentalJumps(
   start: number,
   amount: number,
-  op: 'add' | 'sub'
+  op: 'add' | 'sub',
+  lang: 'fr' | 'en'
 ): JumpStep[] {
   const steps: JumpStep[] = [];
   if (amount === 0) return steps;
+  const isEn = lang === 'en';
 
   let current = start;
   const tens = Math.floor(amount / 10) * 10;
@@ -31,7 +34,7 @@ function computeMentalJumps(
         from: current,
         to: next,
         delta: tens,
-        label: `+ ${tens} (dizaines)`,
+        label: `+ ${tens} (${isEn ? 'tens' : 'dizaines'})`,
       });
       current = next;
     }
@@ -43,7 +46,7 @@ function computeMentalJumps(
           from: current,
           to: nextTen,
           delta: toNextTen,
-          label: `+ ${toNextTen} (à la dizaine)`,
+          label: `+ ${toNextTen} (${isEn ? 'to next ten' : 'à la dizaine'})`,
         });
         const rem = units - toNextTen;
         steps.push({
@@ -68,7 +71,7 @@ function computeMentalJumps(
         from: current,
         to: next,
         delta: -tens,
-        label: `− ${tens} (dizaines)`,
+        label: `− ${tens} (${isEn ? 'tens' : 'dizaines'})`,
       });
       current = next;
     }
@@ -80,7 +83,7 @@ function computeMentalJumps(
           from: current,
           to: prevTen,
           delta: -toPrevTen,
-          label: `− ${toPrevTen} (à la dizaine)`,
+          label: `− ${toPrevTen} (${isEn ? 'to ten' : 'à la dizaine'})`,
         });
         const rem = units - toPrevTen;
         steps.push({
@@ -106,6 +109,10 @@ function computeMentalJumps(
 export function NumberLineTool({
   projectionMode = false,
 }: NumberLineToolProps) {
+  const { lang, theme } = useAppPreferences();
+  const isEn = lang === 'en';
+  const axisStroke = theme === 'dark' ? '#cbd5e1' : '#0f172a';
+
   const [op, setOp] = useState<'add' | 'sub'>('add');
   const [startVal, setStartVal] = useState(24);
   const [deltaVal, setDeltaVal] = useState(18);
@@ -113,7 +120,7 @@ export function NumberLineTool({
 
   const safeStart = op === 'sub' && deltaVal > startVal ? deltaVal : startVal;
   const result = op === 'add' ? safeStart + deltaVal : safeStart - deltaVal;
-  const steps = computeMentalJumps(safeStart, deltaVal, op);
+  const steps = computeMentalJumps(safeStart, deltaVal, op, lang);
   const shownSteps = steps.slice(0, visibleSteps);
 
   const minBound = 0;
@@ -145,24 +152,26 @@ export function NumberLineTool({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Left Visual Stage */}
-      <div className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2
-              className={`font-display font-semibold text-slate-900 ${
+              className={`font-display font-semibold text-slate-900 dark:text-slate-100 ${
                 projectionMode ? 'text-2xl' : 'text-xl'
               }`}
             >
-              Calcul mental par sauts sur la droite graduée
+              {isEn
+                ? 'Mental Math by Jumps on the Number Line'
+                : 'Calcul mental par sauts sur la droite graduée'}
             </h2>
-            <p className="text-sm text-slate-600 mt-0.5">
-              Décomposer les dizaines et passer par la dizaine entière pour
-              calculer de tête sans poser.
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              {isEn
+                ? 'Break down tens and bridge through friendly round numbers.'
+                : 'Décomposer les dizaines et passer par la dizaine entière pour calculer de tête sans poser.'}
             </p>
           </div>
           <div
-            className={`font-mono-tabular font-bold text-sky-700 ${
+            className={`font-mono-tabular font-bold text-sky-700 dark:text-sky-400 ${
               projectionMode ? 'text-3xl' : 'text-2xl'
             }`}
           >
@@ -171,26 +180,22 @@ export function NumberLineTool({
         </div>
 
         {/* SVG Number Line */}
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 overflow-x-auto">
+        <div className="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-4 overflow-x-auto">
           <svg
             viewBox="0 0 760 230"
             className="w-full min-w-[600px] h-auto select-none"
             role="img"
-            aria-label={`Droite graduée illustrant ${safeStart} ${
-              op === 'add' ? 'plus' : 'moins'
-            } ${deltaVal} égal ${result}`}
+            aria-label={`Number line ${safeStart} ${op} ${deltaVal} = ${result}`}
           >
-            {/* Main Axis */}
             <line
               x1={mapX(minBound)}
               y1="165"
               x2={mapX(maxBound)}
               y2="165"
-              stroke="#0f172a"
+              stroke={axisStroke}
               strokeWidth="2.5"
             />
 
-            {/* Ticks every 5 and labels every 10 */}
             {Array.from({ length: maxBound / 5 + 1 }, (_, i) => {
               const v = i * 5;
               const x = mapX(v);
@@ -202,7 +207,7 @@ export function NumberLineTool({
                     y1={isTen ? 154 : 159}
                     x2={x}
                     y2={isTen ? 176 : 171}
-                    stroke={isTen ? '#0f172a' : '#94a3b8'}
+                    stroke={isTen ? axisStroke : '#94a3b8'}
                     strokeWidth={isTen ? 2 : 1.2}
                   />
                   {isTen && (
@@ -210,7 +215,7 @@ export function NumberLineTool({
                       x={x}
                       y="196"
                       textAnchor="middle"
-                      className="font-mono-tabular fill-slate-700 text-xs font-medium"
+                      className="font-mono-tabular fill-slate-700 dark:fill-slate-300 text-xs font-medium"
                     >
                       {v}
                     </text>
@@ -219,23 +224,21 @@ export function NumberLineTool({
               );
             })}
 
-            {/* Start point */}
             <circle
               cx={mapX(safeStart)}
               cy="165"
               r="6"
-              fill="#0f172a"
+              fill={axisStroke}
             />
             <text
               x={mapX(safeStart)}
               y="214"
               textAnchor="middle"
-              className="font-mono-tabular fill-slate-900 text-xs font-bold"
+              className="font-mono-tabular fill-slate-900 dark:fill-slate-100 text-xs font-bold"
             >
-              Départ : {safeStart}
+              {isEn ? 'Start' : 'Départ'} : {safeStart}
             </text>
 
-            {/* Jump arcs */}
             {shownSteps.map((step, index) => {
               const x1 = mapX(step.from);
               const x2 = mapX(step.to);
@@ -244,7 +247,7 @@ export function NumberLineTool({
               const arcHeight = Math.min(95, Math.max(38, span * 0.45));
               const ctrlY = 165 - arcHeight;
               const isTens = Math.abs(step.delta) >= 10;
-              const color = isTens ? '#0284c7' : '#d97706';
+              const color = isTens ? '#0ea5e9' : '#f59e0b';
 
               return (
                 <g key={`${step.from}-${step.to}-${index}`}>
@@ -269,7 +272,7 @@ export function NumberLineTool({
                     x={x2}
                     y="146"
                     textAnchor="middle"
-                    className="font-mono-tabular text-xs font-semibold fill-slate-800"
+                    className="font-mono-tabular text-xs font-semibold fill-slate-800 dark:fill-slate-200"
                   >
                     {step.to}
                   </text>
@@ -279,25 +282,26 @@ export function NumberLineTool({
           </svg>
         </div>
 
-        {/* Step-by-step summary */}
         <div className="space-y-2">
-          <div className="text-xs font-medium text-slate-600">
-            Décomposition pas à pas
+          <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            {isEn ? 'Step-by-step breakdown' : 'Décomposition pas à pas'}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {shownSteps.map((step, idx) => (
               <div
                 key={idx}
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
               >
-                <span className="font-mono-tabular font-semibold text-slate-700">
+                <span className="font-mono-tabular font-semibold text-slate-700 dark:text-slate-300">
                   {step.from}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                <span className="font-mono-tabular font-bold text-sky-700">
+                <span className="font-mono-tabular font-bold text-sky-700 dark:text-sky-400">
                   {step.to}
                 </span>
-                <span className="text-xs text-slate-500">({step.label})</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  ({step.label})
+                </span>
               </div>
             ))}
           </div>
@@ -305,10 +309,10 @@ export function NumberLineTool({
       </div>
 
       {/* Right Control Deck */}
-      <div className="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+      <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-6">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-lg font-semibold text-slate-900">
-            Paramètres du calcul
+          <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
+            {isEn ? 'Calculation settings' : 'Paramètres du calcul'}
           </h3>
           <button
             type="button"
@@ -318,22 +322,21 @@ export function NumberLineTool({
               setDeltaVal(18);
               setVisibleSteps(10);
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Réinitialiser</span>
+            <span>{isEn ? 'Reset' : 'Réinitialiser'}</span>
           </button>
         </div>
 
-        {/* Operation Selector */}
-        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
           <button
             type="button"
             onClick={() => setOp('add')}
             className={`py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
               op === 'add'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Addition (+)
@@ -343,22 +346,24 @@ export function NumberLineTool({
             onClick={() => setOp('sub')}
             className={`py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
               op === 'sub'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            Soustraction (−)
+            {isEn ? 'Subtraction (−)' : 'Soustraction (−)'}
           </button>
         </div>
 
-        {/* Sliders */}
         <div className="space-y-4">
           <div>
             <div className="flex items-center justify-between text-sm mb-1.5">
-              <label htmlFor="nlStart" className="font-medium text-slate-700">
-                Nombre de départ
+              <label
+                htmlFor="nlStart"
+                className="font-medium text-slate-700 dark:text-slate-300"
+              >
+                {isEn ? 'Starting number' : 'Nombre de départ'}
               </label>
-              <span className="font-mono-tabular font-semibold text-slate-900">
+              <span className="font-mono-tabular font-semibold text-slate-900 dark:text-slate-100">
                 {safeStart}
               </span>
             </div>
@@ -372,16 +377,25 @@ export function NumberLineTool({
                 setStartVal(Number(e.target.value));
                 setVisibleSteps(10);
               }}
-              className="w-full accent-slate-900 cursor-pointer"
+              className="w-full accent-slate-900 dark:accent-sky-400 cursor-pointer"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between text-sm mb-1.5">
-              <label htmlFor="nlDelta" className="font-medium text-slate-700">
-                {op === 'add' ? 'Quantité à ajouter' : 'Quantité à retirer'}
+              <label
+                htmlFor="nlDelta"
+                className="font-medium text-slate-700 dark:text-slate-300"
+              >
+                {op === 'add'
+                  ? isEn
+                    ? 'Amount to add'
+                    : 'Quantité à ajouter'
+                  : isEn
+                    ? 'Amount to subtract'
+                    : 'Quantité à retirer'}
               </label>
-              <span className="font-mono-tabular font-semibold text-sky-700">
+              <span className="font-mono-tabular font-semibold text-sky-700 dark:text-sky-400">
                 {deltaVal}
               </span>
             </div>
@@ -400,10 +414,9 @@ export function NumberLineTool({
           </div>
         </div>
 
-        {/* Step Reveal Controls */}
-        <div className="pt-2 border-t border-slate-100 space-y-2.5">
-          <span className="text-xs font-medium text-slate-600 block">
-            Rythme d’explication en classe
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400 block">
+            {isEn ? 'Classroom reveal pace' : 'Rythme d’explication en classe'}
           </span>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -411,25 +424,28 @@ export function NumberLineTool({
               onClick={() =>
                 setVisibleSteps((v) => (v >= steps.length ? 1 : v + 1))
               }
-              className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition-colors cursor-pointer"
+              className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
             >
-              Saut suivant ({Math.min(visibleSteps, steps.length)}/{steps.length})
+              {isEn ? 'Next jump' : 'Saut suivant'} (
+              {Math.min(visibleSteps, steps.length)}/{steps.length})
             </button>
             <button
               type="button"
               onClick={() => setVisibleSteps(steps.length)}
-              className="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              className="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-sky-600 text-white hover:bg-slate-800 dark:hover:bg-sky-500 transition-colors cursor-pointer"
             >
-              Tout afficher
+              {isEn ? 'Show all' : 'Tout afficher'}
             </button>
           </div>
           <button
             type="button"
             onClick={randomize}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg border border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/60 transition-colors cursor-pointer"
           >
             <Shuffle className="w-3.5 h-3.5" />
-            <span>Nouveau calcul aléatoire</span>
+            <span>
+              {isEn ? 'New random calculation' : 'Nouveau calcul aléatoire'}
+            </span>
           </button>
         </div>
       </div>

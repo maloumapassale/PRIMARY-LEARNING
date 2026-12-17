@@ -25,12 +25,12 @@ export class ErrorBoundary extends React.Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-pink-50/40 p-4">
-          <div className="max-w-md w-full bg-white border-2 border-pink-200 rounded-3xl p-6 space-y-4 text-center">
-            <h1 className="font-display text-2xl font-bold text-slate-900">
+        <div className="min-h-screen flex items-center justify-center bg-pink-50/40 dark:bg-slate-950 p-4">
+          <div className="max-w-md w-full bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-700 rounded-3xl p-6 space-y-4 text-center">
+            <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
               Oups, petit souci technique
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Passale a rencontré une interruption lors du chargement ou de la
               synchronisation.
             </p>
