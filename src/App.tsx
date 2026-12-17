@@ -29,12 +29,13 @@ import { MorningRitualsView } from './components/MorningRitualsView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ParentPortalView } from './components/ParentPortalView';
 import { PrivacyAndStoreModal } from './components/PrivacyAndStoreModal';
-import { PWAInstallButton } from './components/PWAInstallButton';
+import { PWAInstallModal } from './components/PWAInstallModal';
 import { TeacherClassHubView } from './components/TeacherClassHubView';
 import { ClockTool } from './components/simulations/ClockTool';
 import { FractionsTool } from './components/simulations/FractionsTool';
 import { NumberLineTool } from './components/simulations/NumberLineTool';
 import { useAppPreferences } from './contexts/AppPreferencesContext';
+import { usePWAInstall } from './hooks/usePWAInstall';
 import { INITIAL_LESSONS, INITIAL_STUDENTS } from './data/primaryData';
 import { auth, signInWithGooglePopup, signOutFirebase } from './firebase';
 import {
@@ -99,6 +100,11 @@ export default function App() {
   const [storeModalTab, setStoreModalTab] = useState<'privacy' | 'stores' | null>(
     null
   );
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const [showPostQuizInstallModal, setShowPostQuizInstallModal] =
+    useState(false);
+  const [installPromptDismissed, setInstallPromptDismissed] = useState(false);
+  const postQuizTimerRef = useRef<number | null>(null);
 
   // Firebase Auth State
   const [user, setUser] = useState<User | null>(null);
@@ -579,12 +585,24 @@ export default function App() {
   };
 
   const backPage = mobileBackTarget();
-  const activeKidTitle =
-    kidNavItems.find((item) => item.id === kidPage)?.mobileLabel ??
-    (isEn ? 'Home' : 'Accueil');
-  const activeTeacherTitle =
-    teacherNavItems.find((item) => item.id === teacherSection)?.mobileLabel ??
-    (isEn ? 'Board' : 'Tableau');
+
+  useEffect(() => {
+    return () => {
+      if (postQuizTimerRef.current !== null) {
+        window.clearTimeout(postQuizTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleQuizSessionCompleted = useCallback(() => {
+    if (isInstalled || installPromptDismissed) return;
+    if (postQuizTimerRef.current !== null) {
+      window.clearTimeout(postQuizTimerRef.current);
+    }
+    postQuizTimerRef.current = window.setTimeout(() => {
+      setShowPostQuizInstallModal(true);
+    }, 1300);
+  }, [isInstalled, installPromptDismissed]);
 
   return (
     <div
@@ -594,9 +612,9 @@ export default function App() {
           : 'bg-slate-50 dark:bg-slate-950'
       }`}
     >
-      {/* Android Top App Bar (Mobile) & 3-Zone Top Bar (Desktop) */}
-      <header className="md:sticky md:top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-pink-200/80 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-2 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-1.5 sm:gap-3 md:gap-5">
+      {/* Top App Bar (Shared Compact Placement on Android & PC) */}
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-pink-200/80 dark:border-slate-800">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-12 md:h-16 flex items-center justify-between gap-1.5 sm:gap-3 md:gap-5">
           {/* Zone 1: Back Arrow on mobile subpages + Brand wordmark */}
           <div className="flex items-center gap-1 min-w-0 shrink">
             {backPage && (
@@ -607,7 +625,7 @@ export default function App() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-label={isEn ? 'Previous page' : 'Page précédente'}
-                className="md:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-800 active:scale-95 transition-transform cursor-pointer shrink-0"
+                className="md:hidden min-w-[30px] min-h-[30px] flex items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-800 active:scale-95 transition-transform cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -618,25 +636,18 @@ export default function App() {
                 setMode('kids');
                 setKidPage('accueil');
               }}
-              className="flex items-center gap-1.5 sm:gap-2 font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer min-w-0"
+              className="flex items-center gap-1.5 sm:gap-2 font-display text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer min-w-0"
             >
-              <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg dark:bg-white/95 dark:p-0.5 flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg dark:bg-white/95 dark:p-0.5 flex items-center justify-center shrink-0">
                 <img
                   src="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
                   alt="Logo Passale"
                   className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
                 />
               </span>
-              <span className="hidden md:inline">
+              <span>
                 <span className="text-sky-600 dark:text-sky-400">Pas</span>
                 <span className="text-pink-600 dark:text-pink-400">sale</span>
-              </span>
-              <span className="md:hidden truncate max-w-[68px] text-xs font-bold">
-                {mode === 'kids'
-                  ? activeKidTitle
-                  : mode === 'parent'
-                    ? 'Parents'
-                    : activeTeacherTitle}
               </span>
             </button>
           </div>
@@ -700,10 +711,8 @@ export default function App() {
             )}
           </nav>
 
-          {/* Zone 3: Install App, Language (FR/EN), Theme (Light/Dark), and 3-Space Mode Switcher */}
+          {/* Zone 3: Language (FR/EN), Theme (Light/Dark), and 3-Space Mode Switcher */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <PWAInstallButton />
-
             {/* Language Toggle (FR / EN) */}
             <button
               type="button"
@@ -816,10 +825,99 @@ export default function App() {
             </div>
           </div>
         </div>
+
+        {/* Compact Mobile Top Navigation Strip (Mirrors Desktop Zone 2 Position) */}
+        <nav
+          aria-label={isEn ? 'Mobile top navigation' : 'Navigation mobile'}
+          className={`md:hidden border-t border-pink-100 dark:border-slate-800 px-2 h-10 grid items-center ${
+            mode === 'parent' ? 'grid-cols-3' : 'grid-cols-4'
+          }`}
+        >
+          {mode === 'kids' &&
+            kidNavItems.map((item, idx) => {
+              const isActive = kidPage === item.id;
+              const isPink = idx % 2 === 0;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setKidPage(item.id);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`h-full flex items-center justify-center text-[11px] font-bold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? isPink
+                        ? 'border-pink-600 text-pink-700 dark:border-pink-400 dark:text-pink-300'
+                        : 'border-sky-600 text-sky-700 dark:border-sky-400 dark:text-sky-300'
+                      : 'border-transparent text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+
+          {mode === 'teacher' &&
+            teacherNavItems.map((item) => {
+              const isActive = teacherSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setTeacherSection(item.id);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`h-full flex items-center justify-center text-[11px] font-bold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'border-sky-600 text-slate-900 dark:border-sky-400 dark:text-white'
+                      : 'border-transparent text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {item.mobileLabel}
+                </button>
+              );
+            })}
+
+          {mode === 'parent' && (
+            <>
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="h-full flex items-center justify-center text-[11px] font-bold border-b-2 border-pink-600 text-pink-700 dark:border-pink-400 dark:text-pink-300 cursor-pointer"
+              >
+                Parents
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('kids');
+                  setKidPage('etude');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="h-full flex items-center justify-center text-[11px] font-bold border-b-2 border-transparent text-slate-600 dark:text-slate-400 cursor-pointer"
+              >
+                {isEn ? 'Study' : 'Étudier'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('kids');
+                  setKidPage('quiz');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="h-full flex items-center justify-center text-[11px] font-bold border-b-2 border-transparent text-slate-600 dark:text-slate-400 cursor-pointer"
+              >
+                Quiz
+              </button>
+            </>
+          )}
+        </nav>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 pt-3 pb-20 md:py-8 space-y-4 md:space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 pt-3 pb-8 md:py-8 space-y-4 md:space-y-8">
         {authError && (
           <div
             role="alert"
@@ -920,6 +1018,7 @@ export default function App() {
             linkedStudentName={linkedStudent?.fullName ?? ''}
             onHomeworkCompleted={handleHomeworkCompleted}
             onClearHomework={() => setActiveHomework(null)}
+            onQuizSessionCompleted={handleQuizSessionCompleted}
           />
         )}
 
@@ -1143,154 +1242,23 @@ export default function App() {
         </div>
       </footer>
 
-      {/* ANDROID MATERIAL 3 FIXED BOTTOM NAVIGATION BAR (Mobile & Touch Thumb Zone) */}
-      <nav
-        aria-label={isEn ? 'Android navigation bar' : 'Barre de navigation Android'}
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-pink-200/80 dark:border-slate-800 grid items-center px-1 ${
-          mode === 'parent' ? 'grid-cols-3' : 'grid-cols-4'
-        }`}
-      >
-        {mode === 'kids' &&
-          kidNavItems.map((item, idx) => {
-            const Icon = item.icon;
-            const isActive = kidPage === item.id;
-            const isPink = idx % 2 === 0;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setKidPage(item.id);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
-              >
-                <span
-                  className={`w-14 h-7 rounded-full flex items-center justify-center transition-colors ${
-                    isActive
-                      ? isPink
-                        ? 'bg-pink-100 dark:bg-pink-950/70 text-pink-700 dark:text-pink-300'
-                        : 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  <Icon
-                    className="w-[21px] h-[21px]"
-                    strokeWidth={isActive ? 2.4 : 1.9}
-                  />
-                </span>
-                <span
-                  className={`text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap ${
-                    isActive
-                      ? isPink
-                        ? 'text-pink-800 dark:text-pink-300'
-                        : 'text-sky-800 dark:text-sky-300'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {item.mobileLabel}
-                </span>
-              </button>
-            );
-          })}
-
-        {mode === 'teacher' &&
-          teacherNavItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = teacherSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setTeacherSection(item.id);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
-              >
-                <span
-                  className={`w-14 h-7 rounded-full flex items-center justify-center transition-colors ${
-                    isActive
-                      ? 'bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  <Icon
-                    className="w-[21px] h-[21px]"
-                    strokeWidth={isActive ? 2.4 : 1.9}
-                  />
-                </span>
-                <span
-                  className={`text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap ${
-                    isActive
-                      ? 'text-sky-900 dark:text-sky-200'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {item.mobileLabel}
-                </span>
-              </button>
-            );
-          })}
-
-        {mode === 'parent' && (
-          <>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
-            >
-              <span className="w-14 h-7 rounded-full flex items-center justify-center bg-pink-100 dark:bg-pink-950/70 text-pink-700 dark:text-pink-300">
-                <HeartHandshake className="w-[21px] h-[21px]" strokeWidth={2.4} />
-              </span>
-              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-pink-800 dark:text-pink-300">
-                Parents
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setMode('kids');
-                setKidPage('etude');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
-            >
-              <span className="w-14 h-7 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400">
-                <BookOpen className="w-[21px] h-[21px]" strokeWidth={1.9} />
-              </span>
-              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
-                {isEn ? 'Study' : 'Étudier'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setMode('kids');
-                setKidPage('quiz');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
-            >
-              <span className="w-14 h-7 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400">
-                <PlayCircle className="w-[21px] h-[21px]" strokeWidth={1.9} />
-              </span>
-              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
-                Quiz
-              </span>
-            </button>
-          </>
-        )}
-      </nav>
-
       <OfflineIndicator />
 
       <PrivacyAndStoreModal
         open={storeModalTab !== null}
         initialTab={storeModalTab ?? 'privacy'}
         onClose={() => setStoreModalTab(null)}
+      />
+
+      <PWAInstallModal
+        open={showPostQuizInstallModal}
+        isInstallable={isInstallable}
+        isIOS={isIOS}
+        onInstall={install}
+        onClose={() => {
+          setShowPostQuizInstallModal(false);
+          setInstallPromptDismissed(true);
+        }}
       />
     </div>
   );

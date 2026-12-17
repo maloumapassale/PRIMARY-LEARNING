@@ -393,6 +393,7 @@ interface KidsLearningAppProps {
     homework: HomeworkAssignmentRecord
   ) => Promise<void> | void;
   onClearHomework?: () => void;
+  onQuizSessionCompleted?: () => void;
 }
 
 const SECTION_CLASSES = [
@@ -408,6 +409,7 @@ export function KidsLearningApp({
   linkedStudentName = '',
   onHomeworkCompleted,
   onClearHomework,
+  onQuizSessionCompleted,
 }: KidsLearningAppProps) {
   const { lang } = useAppPreferences();
   const isEn = lang === 'en';
@@ -699,6 +701,7 @@ export function KidsLearningApp({
         const finalScore = overrideScore ?? score;
         finalizeQuizResults(finalScore);
         setQuizFinished(true);
+        onQuizSessionCompleted?.();
         if (activeHomework && onHomeworkCompleted) {
           setHomeworkSentStatus('sending');
           Promise.resolve(onHomeworkCompleted(finalScore, activeHomework))
@@ -743,6 +746,7 @@ export function KidsLearningApp({
       domainQuestions,
       score,
       finalizeQuizResults,
+      onQuizSessionCompleted,
       activeHomework,
       onHomeworkCompleted,
       childName,
@@ -851,49 +855,67 @@ export function KidsLearningApp({
           <div className="bg-white/95 dark:bg-slate-900/95 border-2 border-pink-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-6 p-3.5 sm:p-10 flex flex-col justify-between gap-3.5 sm:gap-6">
               <div className="space-y-3 sm:space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <FlowerBlossom variant="pink" className="w-5 h-5 sm:w-6 sm:h-6" />
-                    <FlowerBlossom variant="blue" className="w-4 h-4 sm:w-5 sm:h-5" />
-                    <span className="text-[11px] sm:text-xs font-semibold text-pink-800 dark:text-pink-300">
-                      {isEn
-                        ? 'Welcome Garden · Preschool'
-                        : 'Jardin d’accueil · Maternelle'}
-                    </span>
-                  </div>
-                  <span className="font-mono-tabular text-[11px] sm:text-xs font-bold text-sky-800 dark:text-sky-300">
-                    {totalStars} / 60 ★ · {completedLevelsCount} / 12{' '}
-                    {isEn ? 'lessons' : 'leçons'}
-                  </span>
-                </div>
+                <div className="grid grid-cols-12 gap-2.5 items-center lg:block">
+                  <div className="col-span-7 lg:col-span-12 space-y-1.5 sm:space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <FlowerBlossom variant="pink" className="w-4 h-4 sm:w-6 sm:h-6" />
+                        <FlowerBlossom variant="blue" className="w-4 h-4 sm:w-5 sm:h-5" />
+                        <span className="text-[10px] sm:text-xs font-semibold text-pink-800 dark:text-pink-300">
+                          {isEn
+                            ? 'Welcome Garden · Preschool'
+                            : 'Jardin d’accueil · Maternelle'}
+                        </span>
+                      </div>
+                      <span className="font-mono-tabular text-[10px] sm:text-xs font-bold text-sky-800 dark:text-sky-300">
+                        {totalStars} / 60 ★ · {completedLevelsCount} / 12{' '}
+                        {isEn ? 'lessons' : 'leçons'}
+                      </span>
+                    </div>
 
-                <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-slate-100 leading-tight text-balance">
-                  {isEn ? (
-                    <>
-                      Welcome!{' '}
-                      <span className="text-pink-600 dark:text-pink-400">
-                        Bolide
-                      </span>{' '}
-                      and{' '}
-                      <span className="text-sky-600 dark:text-sky-400">
-                        Sami
-                      </span>{' '}
-                      are waiting for you
-                    </>
-                  ) : (
-                    <>
-                      Bienvenue !{' '}
-                      <span className="text-pink-600 dark:text-pink-400">
-                        Bolide
-                      </span>{' '}
-                      et{' '}
-                      <span className="text-sky-600 dark:text-sky-400">
-                        Sami
-                      </span>{' '}
-                      t’attendent
-                    </>
-                  )}
-                </h1>
+                    <h1 className="font-display text-lg sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-slate-100 leading-tight text-balance">
+                      {isEn ? (
+                        <>
+                          Welcome!{' '}
+                          <span className="text-pink-600 dark:text-pink-400">
+                            Bolide
+                          </span>{' '}
+                          and{' '}
+                          <span className="text-sky-600 dark:text-sky-400">
+                            Sami
+                          </span>{' '}
+                          are waiting for you
+                        </>
+                      ) : (
+                        <>
+                          Bienvenue !{' '}
+                          <span className="text-pink-600 dark:text-pink-400">
+                            Bolide
+                          </span>{' '}
+                          et{' '}
+                          <span className="text-sky-600 dark:text-sky-400">
+                            Sami
+                          </span>{' '}
+                          t’attendent
+                        </>
+                      )}
+                    </h1>
+                  </div>
+
+                  {/* Mobile/Tablet Right-Side Welcome Scene (Mirrors PC Right-Side Placement) */}
+                  <div className="col-span-5 lg:hidden aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-pink-50/40 dark:bg-slate-800 border border-pink-100 dark:border-slate-700">
+                    <ResilientImage
+                      src={WELCOME_SCENE_IMG}
+                      alt={
+                        isEn
+                          ? 'Bolide the smiling red truck and his buddy Sami welcome children'
+                          : 'Bolide le bolide rouge souriant et son ami Sami accueillent les enfants'
+                      }
+                      priority="high"
+                      className="w-full h-full object-cover animate-video-pan"
+                    />
+                  </div>
+                </div>
 
                 {/* Talking Red Car (Bolide - Girl Child Voice) & Boy Pilot (Sami - Boy Child Voice) */}
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-0.5">
@@ -1018,7 +1040,7 @@ export function KidsLearningApp({
               </div>
             </div>
 
-            <div className="lg:col-span-6 h-44 sm:h-64 lg:h-auto lg:min-h-[300px] bg-pink-50/40 dark:bg-slate-800 overflow-hidden">
+            <div className="hidden lg:block lg:col-span-6 lg:min-h-[300px] bg-pink-50/40 dark:bg-slate-800 overflow-hidden">
               <ResilientImage
                 src={WELCOME_SCENE_IMG}
                 alt={
@@ -1822,7 +1844,7 @@ export function KidsLearningApp({
                 <div className="grid grid-cols-12 gap-2.5 sm:gap-4 md:gap-6 items-center">
                   {/* Talking Car Host (Bolide — Left) */}
                   <div
-                    className={`col-span-6 order-1 md:col-span-3 md:order-1 flex md:flex-col items-center gap-2 sm:gap-3 text-center transition-opacity ${
+                    className={`col-span-6 order-1 sm:col-span-3 sm:order-1 flex sm:flex-col items-center gap-2 sm:gap-3 text-center transition-opacity ${
                       isGirlTurn ? 'opacity-100' : 'opacity-40'
                     }`}
                   >
@@ -1841,7 +1863,7 @@ export function KidsLearningApp({
                         className="w-full h-full object-cover rounded-xl sm:rounded-2xl shadow-sm"
                       />
                     </div>
-                    <div className="text-left md:text-center min-w-0">
+                    <div className="text-left sm:text-center min-w-0">
                       <div className="font-display text-sm sm:text-base font-bold text-pink-700 dark:text-pink-400 leading-tight">
                         Bolide
                       </div>
@@ -1858,7 +1880,7 @@ export function KidsLearningApp({
                   </div>
 
                   {/* Center Question Card */}
-                  <div className="col-span-12 order-3 md:col-span-6 md:order-2 bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-6 space-y-3 sm:space-y-5">
+                  <div className="col-span-12 order-3 sm:col-span-6 sm:order-2 bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-6 space-y-3 sm:space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={`text-[11px] sm:text-xs font-bold ${
@@ -1922,7 +1944,7 @@ export function KidsLearningApp({
 
                   {/* Boy Pilot Host (Sami — Right) */}
                   <div
-                    className={`col-span-6 order-2 md:col-span-3 md:order-3 flex flex-row-reverse md:flex-col items-center gap-2 sm:gap-3 text-center transition-opacity ${
+                    className={`col-span-6 order-2 sm:col-span-3 sm:order-3 flex flex-row-reverse sm:flex-col items-center gap-2 sm:gap-3 text-center transition-opacity ${
                       !isGirlTurn ? 'opacity-100' : 'opacity-40'
                     }`}
                   >
@@ -1941,7 +1963,7 @@ export function KidsLearningApp({
                         className="w-full h-full object-cover rounded-xl sm:rounded-2xl shadow-sm"
                       />
                     </div>
-                    <div className="text-right md:text-center min-w-0">
+                    <div className="text-right sm:text-center min-w-0">
                       <div className="font-display text-sm sm:text-base font-bold text-sky-700 dark:text-sky-400 leading-tight">
                         Sami
                       </div>
@@ -1964,7 +1986,7 @@ export function KidsLearningApp({
           {/* JUMPING MASCOT AT BOTTOM-RIGHT */}
           {!quizFinished && (
             <div
-              className="fixed bottom-20 right-2.5 md:bottom-5 md:right-5 z-30 flex items-end gap-2 pointer-events-none select-none"
+              className="fixed bottom-3 right-2.5 md:bottom-5 md:right-5 z-30 flex items-end gap-2 pointer-events-none select-none"
               aria-live="polite"
             >
               <span
