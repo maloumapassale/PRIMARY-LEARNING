@@ -21,7 +21,7 @@ import {
   MATERNELLE_DOMAINS,
   QuizOption,
 } from '../data/maternelleDomains';
-import { KidPage } from '../types/education';
+import { HomeworkAssignmentRecord, KidPage } from '../types/education';
 import { FlowerBlossom, FlowerGarland } from './GardenDecor';
 import { ResilientImage } from './ResilientImage';
 
@@ -439,13 +439,27 @@ function OptionVisual({ option }: { option: QuizOption }) {
 interface KidsLearningAppProps {
   page: KidPage;
   onNavigatePage: (page: KidPage) => void;
+  activeHomework?: HomeworkAssignmentRecord | null;
+  linkedStudentName?: string;
+  onHomeworkCompleted?: (
+    score: number,
+    homework: HomeworkAssignmentRecord
+  ) => Promise<void> | void;
+  onClearHomework?: () => void;
 }
 
 export function KidsLearningApp({
   page,
   onNavigatePage,
+  activeHomework = null,
+  linkedStudentName = '',
+  onHomeworkCompleted,
+  onClearHomework,
 }: KidsLearningAppProps) {
-  const [childName, setChildName] = useState('');
+  const [childName, setChildName] = useState(linkedStudentName || '');
+  const [homeworkSentStatus, setHomeworkSentStatus] = useState<
+    'idle' | 'sending' | 'sent'
+  >('idle');
   const [sectionClass, setSectionClass] = useState<
     'Petite Section' | 'Moyenne Section' | 'Grande Section'
   >('Petite Section');
@@ -511,6 +525,29 @@ export function KidsLearningApp({
       }
     });
   }, []);
+
+  // Sync active homework into domain, level, and child name
+  useEffect(() => {
+    if (linkedStudentName && !childName) {
+      setChildName(linkedStudentName);
+    }
+  }, [linkedStudentName, childName]);
+
+  useEffect(() => {
+    if (!activeHomework) return;
+    setSelectedDomainId(activeHomework.domainId);
+    setSelectedLevel(activeHomework.level);
+    const dom =
+      MATERNELLE_DOMAINS.find((d) => d.id === activeHomework.domainId) ??
+      MATERNELLE_DOMAINS[0];
+    setActiveCardId(dom.levels[activeHomework.level].cards[0]?.id ?? '');
+    setHomeworkSentStatus('idle');
+    setQuizFinished(false);
+    setCurrentIndex(0);
+    setSelectedOptionId(null);
+    setShowCelebrationClip(false);
+    setScore(0);
+  }, [activeHomework]);
 
   const activeDomain =
     MATERNELLE_DOMAINS.find((d) => d.id === selectedDomainId) ??
@@ -660,6 +697,12 @@ export function KidsLearningApp({
         const finalScore = overrideScore ?? score;
         finalizeQuizResults(finalScore);
         setQuizFinished(true);
+        if (activeHomework && onHomeworkCompleted) {
+          setHomeworkSentStatus('sending');
+          Promise.resolve(onHomeworkCompleted(finalScore, activeHomework))
+            .then(() => setHomeworkSentStatus('sent'))
+            .catch(() => setHomeworkSentStatus('idle'));
+        }
         speakText(
           `Félicitations${
             childName.trim() ? ` ${childName.trim()}` : ''
@@ -686,6 +729,8 @@ export function KidsLearningApp({
       domainQuestions,
       score,
       finalizeQuizResults,
+      activeHomework,
+      onHomeworkCompleted,
       childName,
       activeLevelContent.label,
       soundEnabled,
@@ -738,6 +783,32 @@ export function KidsLearningApp({
 
   return (
     <div className="space-y-6 md:space-y-8 pb-6 md:pb-14">
+      {activeHomework && (
+        <div className="bg-gradient-to-r from-pink-50 to-sky-50 border-2 border-pink-300 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="text-xs font-bold text-pink-700">
+              Devoir à la maison · {activeHomework.teacherName} (
+              {activeHomework.dueDateLabel})
+            </div>
+            <div className="font-display text-lg font-bold text-slate-900">
+              {activeHomework.title}
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700">
+              {activeHomework.instructions}
+            </p>
+          </div>
+          {onClearHomework && (
+            <button
+              type="button"
+              onClick={onClearHomework}
+              className="self-start sm:self-center min-h-[44px] px-4 py-2 text-xs font-semibold rounded-xl border border-pink-200 bg-white text-pink-900 cursor-pointer shrink-0"
+            >
+              Quitter le devoir
+            </button>
+          )}
+        </div>
+      )}
+
       {/* ================================================================= */}
       {/* PAGE 1 : ACCUEIL DES DEUX ENFANTS (ROSE POUR LA FILLE, BLEU GARÇON) */}
       {/* ================================================================= */}
@@ -815,34 +886,38 @@ export function KidsLearningApp({
                 </div>
 
                 {/* Child Name + Class Section */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <div className="flex flex-col gap-2.5">
                   <input
                     type="text"
                     value={childName}
                     onChange={(e) => setChildName(e.target.value)}
                     placeholder="Ton prénom (ex. : Maya)"
                     aria-label="Ton prénom"
-                    className="min-h-[48px] px-4 py-2.5 text-sm rounded-2xl border-2 border-pink-200 bg-pink-50/40 text-slate-900 w-full sm:w-52 focus:bg-white focus:border-sky-400 focus:outline-none"
+                    className="min-h-[48px] px-4 py-2.5 text-sm rounded-2xl border-2 border-pink-200 bg-pink-50/40 text-slate-900 w-full sm:max-w-xs focus:bg-white focus:border-sky-400 focus:outline-none"
                   />
-                  <div className="flex items-center gap-1 p-1 bg-sky-50 border border-sky-200 rounded-2xl w-full sm:w-auto">
+                  <div
+                    role="group"
+                    aria-label="Ta classe de maternelle"
+                    className="flex flex-wrap items-center gap-1.5 p-1.5 bg-sky-50 border border-sky-200 rounded-2xl w-full sm:w-fit"
+                  >
                     {(
                       [
-                        { short: 'PS', full: 'Petite Section' },
-                        { short: 'MS', full: 'Moyenne Section' },
-                        { short: 'GS', full: 'Grande Section' },
+                        'Petite Section',
+                        'Moyenne Section',
+                        'Grande Section',
                       ] as const
-                    ).map((sec) => (
+                    ).map((fullLabel) => (
                       <button
-                        key={sec.short}
+                        key={fullLabel}
                         type="button"
-                        onClick={() => setSectionClass(sec.full)}
-                        className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0 ${
-                          sectionClass === sec.full
+                        onClick={() => setSectionClass(fullLabel)}
+                        className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap ${
+                          sectionClass === fullLabel
                             ? 'bg-sky-600 text-white'
                             : 'text-sky-900 hover:bg-sky-100'
                         }`}
                       >
-                        {sec.short}
+                        {fullLabel}
                       </button>
                     ))}
                   </div>
@@ -1430,6 +1505,14 @@ export function KidsLearningApp({
                 <div className="font-mono-tabular text-xl font-bold text-slate-900">
                   {score} / 5 bonnes réponses
                 </div>
+
+                {activeHomework && (
+                  <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-900 max-w-md mx-auto">
+                    {homeworkSentStatus === 'sending'
+                      ? 'Envoi de ta note dans la grande liste de la classe…'
+                      : `Note (${score}/5) enregistrée dans la grande liste de ${activeHomework.teacherName} et visible par tes parents !`}
+                  </div>
+                )}
 
                 <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
                   <button

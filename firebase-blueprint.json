@@ -1,0 +1,613 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil privé de l'utilisateur connecté (enseignant ou parent).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["teacher", "parent"]
+        },
+        "linkedClassId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "linkedStudentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "accountType", "createdAt", "updatedAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Fiche publique d'une classe et de son enseignant pour l'annuaire des enseignants.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "className": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "schoolName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "gradeLevel": {
+          "type": "string",
+          "enum": ["PS", "MS", "GS", "CP", "CE1", "CE2", "CM1", "CM2"]
+        },
+        "classCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "isPublicDirectory": {
+          "type": "boolean"
+        },
+        "studentCount": {
+          "type": "integer"
+        },
+        "homeworkCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "teacherUid",
+        "teacherName",
+        "className",
+        "schoolName",
+        "gradeLevel",
+        "classCode",
+        "isPublicDirectory",
+        "studentCount",
+        "homeworkCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassStudent": {
+      "title": "ClassStudent",
+      "description": "Élève inscrit dans la grande liste de la classe avec suivi des devoirs et points.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "firstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "lastName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "level": {
+          "type": "string",
+          "enum": ["PS", "MS", "GS", "CP", "CE1", "CE2", "CM1", "CM2"]
+        },
+        "parentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "parentLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "latestScore": {
+          "type": "integer"
+        },
+        "totalPoints": {
+          "type": "integer"
+        },
+        "completedHomeworks": {
+          "type": "integer"
+        },
+        "lastHomeworkTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lastActivityAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "teacherUid",
+        "firstName",
+        "lastName",
+        "fullName",
+        "level",
+        "parentUid",
+        "parentLabel",
+        "latestScore",
+        "totalPoints",
+        "completedHomeworks",
+        "lastHomeworkTitle",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParentLink": {
+      "title": "ParentLink",
+      "description": "Lien vérifié entre un parent connecté et son enfant dans une classe.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "parentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "classId",
+        "studentId",
+        "studentName",
+        "parentName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HomeworkAssignment": {
+      "title": "HomeworkAssignment",
+      "description": "Devoir à la maison déployé par un enseignant (directement ou par import).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "domainId": {
+          "type": "string",
+          "enum": ["maths", "francais", "anglais", "decouverte"]
+        },
+        "level": {
+          "type": "string",
+          "enum": ["simple", "intermediaire", "expert"]
+        },
+        "dueDateLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "importedSourceName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "targetStudentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "teacherUid",
+        "teacherName",
+        "title",
+        "instructions",
+        "domainId",
+        "level",
+        "dueDateLabel",
+        "importedSourceName",
+        "targetStudentId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HomeworkSubmission": {
+      "title": "HomeworkSubmission",
+      "description": "Résultat obtenu par un élève après avoir étudié et terminé le quiz du devoir.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "homeworkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "homeworkTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "parentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "domainId": {
+          "type": "string",
+          "enum": ["maths", "francais", "anglais", "decouverte"]
+        },
+        "level": {
+          "type": "string",
+          "enum": ["simple", "intermediaire", "expert"]
+        },
+        "score": {
+          "type": "integer"
+        },
+        "maxScore": {
+          "type": "integer"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "homeworkId",
+        "homeworkTitle",
+        "studentId",
+        "studentName",
+        "parentUid",
+        "domainId",
+        "level",
+        "score",
+        "maxScore",
+        "completedAt"
+      ]
+    },
+    "ClassNotification": {
+      "title": "ClassNotification",
+      "description": "Alerte temps réel envoyée aux parents lorsqu'un devoir est déployé ou lorsqu'un résultat est validé.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "homeworkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["homework_deployed", "score_submitted"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "domainId": {
+          "type": "string",
+          "enum": ["maths", "francais", "anglais", "decouverte"]
+        },
+        "level": {
+          "type": "string",
+          "enum": ["simple", "intermediaire", "expert"]
+        },
+        "score": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "homeworkId",
+        "studentId",
+        "senderUid",
+        "type",
+        "title",
+        "message",
+        "domainId",
+        "level",
+        "score",
+        "createdAt"
+      ]
+    },
+    "StructuredCourse": {
+      "title": "StructuredCourse",
+      "description": "Cours annuel structuré de manière simple et adaptée aux élèves par l'enseignant.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "courseTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "gradeLevel": {
+          "type": "string",
+          "enum": ["PS", "MS", "GS", "CP", "CE1", "CE2", "CM1", "CM2"]
+        },
+        "domainId": {
+          "type": "string",
+          "enum": ["maths", "francais", "anglais", "decouverte"]
+        },
+        "summaryForKids": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "units": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "classId",
+        "teacherUid",
+        "courseTitle",
+        "gradeLevel",
+        "domainId",
+        "summaryForKids",
+        "units",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil privé de chaque utilisateur connecté."
+    },
+    "/classrooms/{classId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Classes et tableau annuaire des enseignants."
+    },
+    "/classrooms/{classId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/ClassStudent" },
+      "description": "Grande liste des élèves d'une classe avec points et résultats."
+    },
+    "/classrooms/{classId}/parentLinks/{parentUid}": {
+      "schema": { "$ref": "#/entities/ParentLink" },
+      "description": "Liaison parent-enfant vérifiée pour l'accès aux devoirs et alertes de la classe."
+    },
+    "/classrooms/{classId}/homeworks/{homeworkId}": {
+      "schema": { "$ref": "#/entities/HomeworkAssignment" },
+      "description": "Devoirs à la maison déployés par l'enseignant."
+    },
+    "/classrooms/{classId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/HomeworkSubmission" },
+      "description": "Résultats des devoirs terminés par les enfants."
+    },
+    "/classrooms/{classId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/ClassNotification" },
+      "description": "Alertes en direct pour les parents et notifications de score."
+    },
+    "/classrooms/{classId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/StructuredCourse" },
+      "description": "Programme annuel structuré simplement pour les élèves dans l'environnement enseignant."
+    }
+  }
+}
