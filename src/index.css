@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes kidFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1.5deg);
+  }
+}
+
+@keyframes kidWave {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg) scale(1.02);
+  }
+}
+
+@keyframes kidJump {
+  0%, 100% {
+    transform: translateY(0px) scale(1, 1);
+  }
+  18% {
+    transform: translateY(3px) scale(1.06, 0.94);
+  }
+  42% {
+    transform: translateY(-28px) scale(0.95, 1.06);
+  }
+  65% {
+    transform: translateY(0px) scale(1.05, 0.95);
+  }
+  82% {
+    transform: translateY(-14px) scale(0.98, 1.03);
+  }
+}
+
+@keyframes videoPan {
+  0%, 100% {
+    transform: scale(1) translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: scale(1.05) translate3d(-1.5%, -1%, 0px);
+  }
+}
+
+@keyframes starFloatUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6) rotate(-10deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.15) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px) scale(0.9) rotate(16deg);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-kid-float {
+  animation: kidFloat 3.4s ease-in-out infinite;
+}
+
+.animate-kid-wave {
+  animation: kidWave 2.8s ease-in-out infinite;
+}
+
+.animate-kid-jump {
+  animation: kidJump 0.95s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-video-pan {
+  animation: videoPan 12s ease-in-out infinite;
+}
+
+.animate-star-up {
+  animation: starFloatUp 1.4s ease-out infinite;
+}
+
+.animate-progress-fill {
+  transform-origin: left center;
+  animation: progressFill 2.3s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kid-float,
+  .animate-kid-wave,
+  .animate-kid-jump,
+  .animate-video-pan,
+  .animate-star-up,
+  .animate-progress-fill {
+    animation: none !important;
+  }
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
