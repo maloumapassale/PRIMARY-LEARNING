@@ -297,14 +297,14 @@ export function ParentPortalView({
                     : 'Aucun élève en attente dans cette classe. Demandez à l’enseignant d’ajouter votre enfant à la grande liste.'}
                 </p>
               ) : (
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {unclaimedStudents.map((stu) => (
                     <button
                       key={stu.id}
                       type="button"
                       disabled={linkingId === stu.id}
                       onClick={() => void handleClaimStudent(stu)}
-                      className="min-h-[58px] sm:min-h-[64px] p-3 sm:p-4 rounded-xl sm:rounded-2xl border-2 border-pink-200 dark:border-pink-800 bg-pink-50/40 dark:bg-pink-950/30 hover:bg-pink-50 dark:hover:bg-pink-950/50 text-left flex items-center justify-between gap-2 sm:gap-3 active:scale-[0.98] transition-all cursor-pointer"
+                      className="min-h-[64px] p-4 rounded-2xl border-2 border-pink-200 dark:border-pink-800 bg-pink-50/40 dark:bg-pink-950/30 hover:bg-pink-50 dark:hover:bg-pink-950/50 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition-all cursor-pointer"
                     >
                       <div>
                         <div className="font-display font-bold text-slate-900 dark:text-slate-100">

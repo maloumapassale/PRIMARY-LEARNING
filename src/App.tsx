@@ -11,6 +11,7 @@ import {
   HeartHandshake,
   Home,
   LayoutGrid,
+  Menu,
   Moon,
   PhoneCall,
   Play,
@@ -104,6 +105,7 @@ export default function App() {
   const [showPostQuizInstallModal, setShowPostQuizInstallModal] =
     useState(false);
   const [installPromptDismissed, setInstallPromptDismissed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const postQuizTimerRef = useRef<number | null>(null);
 
   // Firebase Auth State
@@ -612,11 +614,11 @@ export default function App() {
           : 'bg-slate-50 dark:bg-slate-950'
       }`}
     >
-      {/* Top App Bar (Shared Compact Placement on Android & PC) */}
+      {/* Android Material 3 Top App Bar (Clean & Spacious) & Desktop 3-Zone Top Bar */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-pink-200/80 dark:border-slate-800">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-12 md:h-16 flex items-center justify-between gap-1.5 sm:gap-3 md:gap-5">
-          {/* Zone 1: Back Arrow on mobile subpages + Brand wordmark */}
-          <div className="flex items-center gap-1 min-w-0 shrink">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-5">
+          {/* Zone 1: Back Arrow on mobile subpages + Clean Brand Wordmark */}
+          <div className="flex items-center gap-2 min-w-0 shrink">
             {backPage && (
               <button
                 type="button"
@@ -625,9 +627,9 @@ export default function App() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-label={isEn ? 'Previous page' : 'Page précédente'}
-                className="md:hidden min-w-[30px] min-h-[30px] flex items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-800 active:scale-95 transition-transform cursor-pointer shrink-0"
+                className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-slate-700 dark:text-slate-200 hover:bg-pink-50 dark:hover:bg-slate-800 active:scale-95 transition-transform cursor-pointer shrink-0"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-5 h-5" />
               </button>
             )}
             <button
@@ -635,10 +637,11 @@ export default function App() {
               onClick={() => {
                 setMode('kids');
                 setKidPage('accueil');
+                setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-1.5 sm:gap-2 font-display text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer min-w-0"
+              className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer min-w-0"
             >
-              <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg dark:bg-white/95 dark:p-0.5 flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-lg dark:bg-white/95 dark:p-0.5 flex items-center justify-center shrink-0">
                 <img
                   src="/assets/aistudio/Capture_d__cran_2026-12-10_122106_67da315e.png"
                   alt="Logo Passale"
@@ -711,8 +714,44 @@ export default function App() {
             )}
           </nav>
 
-          {/* Zone 3: Language (FR/EN), Theme (Light/Dark), and 3-Space Mode Switcher */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Mobile Only: Single Clean Menu Trigger (Eliminates Header Crowding) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label={isEn ? 'Open spaces & settings menu' : 'Ouvrir le menu espaces et réglages'}
+            className="md:hidden relative inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-bold active:scale-95 transition-transform cursor-pointer shrink-0"
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                mode === 'kids'
+                  ? 'bg-pink-500'
+                  : mode === 'parent'
+                    ? 'bg-pink-600'
+                    : 'bg-sky-600'
+              }`}
+            />
+            <span>
+              {mode === 'kids'
+                ? isEn
+                  ? 'Kids'
+                  : 'Enfants'
+                : mode === 'parent'
+                  ? 'Parents'
+                  : isEn
+                    ? 'Teachers'
+                    : 'Profs'}
+            </span>
+            {incomingCallAlert && (
+              <span
+                className="w-2 h-2 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-800"
+                aria-label={isEn ? 'New homework alert' : 'Nouveau devoir reçu'}
+              />
+            )}
+            <Menu className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+          </button>
+
+          {/* Desktop Zone 3: Language (FR/EN), Theme (Light/Dark), and 3-Space Mode Switcher */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             {/* Language Toggle (FR / EN) */}
             <button
               type="button"
@@ -721,7 +760,7 @@ export default function App() {
                 isEn ? 'Switch language to French' : 'Passer la langue en anglais'
               }
               title={isEn ? 'Français / English' : 'Français / English'}
-              className="min-h-[34px] sm:min-h-[38px] px-2 sm:px-2.5 py-1 text-[11px] font-bold rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[38px] px-2.5 py-1 text-[11px] font-bold rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span className={lang === 'fr' ? 'text-pink-600 dark:text-pink-400' : 'opacity-60'}>
                 FR
@@ -754,7 +793,7 @@ export default function App() {
                     ? 'Dark mode'
                     : 'Mode sombre'
               }
-              className="min-w-[34px] min-h-[34px] sm:min-w-[38px] sm:min-h-[38px] flex items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-all shrink-0 cursor-pointer"
+              className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition-all shrink-0 cursor-pointer"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4" />
@@ -767,7 +806,7 @@ export default function App() {
             <div
               role="group"
               aria-label={isEn ? 'Choose space' : "Choisir l'espace"}
-              className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shrink-0"
+              className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full shrink-0"
             >
               <button
                 type="button"
@@ -775,7 +814,7 @@ export default function App() {
                   setMode('kids');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`min-h-[32px] sm:min-h-[36px] px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   mode === 'kids'
                     ? 'bg-gradient-to-r from-pink-600 to-sky-600 text-white shadow-sm'
                     : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -790,7 +829,7 @@ export default function App() {
                   setMode('parent');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`relative inline-flex items-center gap-1 min-h-[32px] sm:min-h-[36px] px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative inline-flex items-center gap-1 min-h-[36px] px-3 py-1 text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   mode === 'parent'
                     ? 'bg-pink-600 text-white shadow-sm'
                     : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -813,7 +852,7 @@ export default function App() {
                   setTeacherSection('classe');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`inline-flex items-center gap-1 min-h-[32px] sm:min-h-[36px] px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1 min-h-[36px] px-3 py-1 text-xs font-bold rounded-full transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   mode === 'teacher'
                     ? 'bg-sky-700 text-white shadow-sm'
                     : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -825,99 +864,10 @@ export default function App() {
             </div>
           </div>
         </div>
-
-        {/* Compact Mobile Top Navigation Strip (Mirrors Desktop Zone 2 Position) */}
-        <nav
-          aria-label={isEn ? 'Mobile top navigation' : 'Navigation mobile'}
-          className={`md:hidden border-t border-pink-100 dark:border-slate-800 px-2 h-10 grid items-center ${
-            mode === 'parent' ? 'grid-cols-3' : 'grid-cols-4'
-          }`}
-        >
-          {mode === 'kids' &&
-            kidNavItems.map((item, idx) => {
-              const isActive = kidPage === item.id;
-              const isPink = idx % 2 === 0;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setKidPage(item.id);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className={`h-full flex items-center justify-center text-[11px] font-bold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? isPink
-                        ? 'border-pink-600 text-pink-700 dark:border-pink-400 dark:text-pink-300'
-                        : 'border-sky-600 text-sky-700 dark:border-sky-400 dark:text-sky-300'
-                      : 'border-transparent text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-
-          {mode === 'teacher' &&
-            teacherNavItems.map((item) => {
-              const isActive = teacherSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setTeacherSection(item.id);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className={`h-full flex items-center justify-center text-[11px] font-bold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'border-sky-600 text-slate-900 dark:border-sky-400 dark:text-white'
-                      : 'border-transparent text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {item.mobileLabel}
-                </button>
-              );
-            })}
-
-          {mode === 'parent' && (
-            <>
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="h-full flex items-center justify-center text-[11px] font-bold border-b-2 border-pink-600 text-pink-700 dark:border-pink-400 dark:text-pink-300 cursor-pointer"
-              >
-                Parents
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('kids');
-                  setKidPage('etude');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="h-full flex items-center justify-center text-[11px] font-bold border-b-2 border-transparent text-slate-600 dark:text-slate-400 cursor-pointer"
-              >
-                {isEn ? 'Study' : 'Étudier'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('kids');
-                  setKidPage('quiz');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="h-full flex items-center justify-center text-[11px] font-bold border-b-2 border-transparent text-slate-600 dark:text-slate-400 cursor-pointer"
-              >
-                Quiz
-              </button>
-            </>
-          )}
-        </nav>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 pt-3 pb-8 md:py-8 space-y-4 md:space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-24 md:py-8 space-y-5 md:space-y-8">
         {authError && (
           <div
             role="alert"
@@ -1241,6 +1191,283 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* ANDROID MATERIAL 3 FIXED BOTTOM NAVIGATION BAR (Mobile & Touch Thumb Zone) */}
+      <nav
+        aria-label={isEn ? 'Android navigation bar' : 'Barre de navigation Android'}
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-pink-200/80 dark:border-slate-800 grid items-center px-1 ${
+          mode === 'parent' ? 'grid-cols-3' : 'grid-cols-4'
+        }`}
+      >
+        {mode === 'kids' &&
+          kidNavItems.map((item, idx) => {
+            const Icon = item.icon;
+            const isActive = kidPage === item.id;
+            const isPink = idx % 2 === 0;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setKidPage(item.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
+              >
+                <span
+                  className={`w-14 h-7 rounded-full flex items-center justify-center transition-colors ${
+                    isActive
+                      ? isPink
+                        ? 'bg-pink-100 dark:bg-pink-950/70 text-pink-700 dark:text-pink-300'
+                        : 'bg-sky-100 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  <Icon
+                    className="w-[21px] h-[21px]"
+                    strokeWidth={isActive ? 2.4 : 1.9}
+                  />
+                </span>
+                <span
+                  className={`text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap ${
+                    isActive
+                      ? isPink
+                        ? 'text-pink-800 dark:text-pink-300'
+                        : 'text-sky-800 dark:text-sky-300'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {item.mobileLabel}
+                </span>
+              </button>
+            );
+          })}
+
+        {mode === 'teacher' &&
+          teacherNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = teacherSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setTeacherSection(item.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
+              >
+                <span
+                  className={`w-14 h-7 rounded-full flex items-center justify-center transition-colors ${
+                    isActive
+                      ? 'bg-sky-100 dark:bg-sky-950/70 text-sky-800 dark:text-sky-300'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  <Icon
+                    className="w-[21px] h-[21px]"
+                    strokeWidth={isActive ? 2.4 : 1.9}
+                  />
+                </span>
+                <span
+                  className={`text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap ${
+                    isActive
+                      ? 'text-sky-900 dark:text-sky-200'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {item.mobileLabel}
+                </span>
+              </button>
+            );
+          })}
+
+        {mode === 'parent' && (
+          <>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
+            >
+              <span className="w-14 h-7 rounded-full flex items-center justify-center bg-pink-100 dark:bg-pink-950/70 text-pink-700 dark:text-pink-300">
+                <HeartHandshake className="w-[21px] h-[21px]" strokeWidth={2.4} />
+              </span>
+              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-pink-800 dark:text-pink-300">
+                Parents
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMode('kids');
+                setKidPage('etude');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
+            >
+              <span className="w-14 h-7 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400">
+                <BookOpen className="w-[21px] h-[21px]" strokeWidth={1.9} />
+              </span>
+              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                {isEn ? 'Study' : 'Étudier'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMode('kids');
+                setKidPage('quiz');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="flex flex-col items-center justify-center min-h-[48px] w-full active:scale-95 transition-transform cursor-pointer"
+            >
+              <span className="w-14 h-7 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400">
+                <PlayCircle className="w-[21px] h-[21px]" strokeWidth={1.9} />
+              </span>
+              <span className="text-[11px] font-semibold tracking-tight mt-0.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                Quiz
+              </span>
+            </button>
+          </>
+        )}
+      </nav>
+
+      {/* Android Spacious Drawer / Menu Sheet for Spaces, Language & Theme */}
+      {mobileMenuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEn ? 'Spaces and settings' : 'Espaces et réglages'}
+          className="md:hidden fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-sm"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full rounded-t-3xl bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-5 pb-8 space-y-5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                {isEn ? 'Menu · Passale' : 'Menu · Passale'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label={isEn ? 'Close' : 'Fermer'}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {isEn ? 'Choose space' : 'Choisir votre espace'}
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('kids');
+                    setMobileMenuOpen(false);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`min-h-[52px] px-3 py-2 rounded-2xl font-bold text-sm transition-all cursor-pointer ${
+                    mode === 'kids'
+                      ? 'bg-gradient-to-r from-pink-600 to-sky-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  {isEn ? 'Kids' : 'Enfants'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('parent');
+                    setMobileMenuOpen(false);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`min-h-[52px] px-3 py-2 rounded-2xl font-bold text-sm transition-all cursor-pointer ${
+                    mode === 'parent'
+                      ? 'bg-pink-600 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  Parents
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('teacher');
+                    setTeacherSection('classe');
+                    setMobileMenuOpen(false);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`min-h-[52px] px-3 py-2 rounded-2xl font-bold text-sm transition-all cursor-pointer ${
+                    mode === 'teacher'
+                      ? 'bg-sky-700 text-white shadow-sm'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  {isEn ? 'Teachers' : 'Enseignants'}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={toggleLang}
+                className="min-h-[52px] px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>{lang === 'fr' ? 'Langue : Français' : 'Language: English'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="min-h-[52px] px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {theme === 'dark' ? (
+                  <>
+                    <Sun className="w-4 h-4 text-amber-400" />
+                    <span>{isEn ? 'Light mode' : 'Mode clair'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="w-4 h-4 text-sky-600" />
+                    <span>{isEn ? 'Dark mode' : 'Mode sombre'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-6 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setStoreModalTab('privacy');
+                }}
+                className="py-2 underline-offset-4 hover:underline cursor-pointer"
+              >
+                {isEn ? 'Privacy Policy' : 'Confidentialité'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setStoreModalTab('stores');
+                }}
+                className="py-2 underline-offset-4 hover:underline cursor-pointer"
+              >
+                {isEn ? 'App Store & Google Play' : 'Publier sur Stores'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <OfflineIndicator />
 
