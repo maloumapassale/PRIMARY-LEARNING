@@ -819,7 +819,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5 pb-24 md:py-8 space-y-6 md:space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 pt-3 pb-20 md:py-8 space-y-4 md:space-y-8">
         {authError && (
           <div
             role="alert"

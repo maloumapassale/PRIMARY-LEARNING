@@ -213,7 +213,7 @@ export function ParentPortalView({
 
       {!linkedStudent ? (
         /* STEP 1: FIND TEACHER'S CLASS & CLAIM CHILD FROM ROSTER */
-        <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
+        <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 space-y-4 sm:space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
@@ -297,14 +297,14 @@ export function ParentPortalView({
                     : 'Aucun élève en attente dans cette classe. Demandez à l’enseignant d’ajouter votre enfant à la grande liste.'}
                 </p>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                   {unclaimedStudents.map((stu) => (
                     <button
                       key={stu.id}
                       type="button"
                       disabled={linkingId === stu.id}
                       onClick={() => void handleClaimStudent(stu)}
-                      className="min-h-[64px] p-4 rounded-2xl border-2 border-pink-200 dark:border-pink-800 bg-pink-50/40 dark:bg-pink-950/30 hover:bg-pink-50 dark:hover:bg-pink-950/50 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition-all cursor-pointer"
+                      className="min-h-[58px] sm:min-h-[64px] p-3 sm:p-4 rounded-xl sm:rounded-2xl border-2 border-pink-200 dark:border-pink-800 bg-pink-50/40 dark:bg-pink-950/30 hover:bg-pink-50 dark:hover:bg-pink-950/50 text-left flex items-center justify-between gap-2 sm:gap-3 active:scale-[0.98] transition-all cursor-pointer"
                     >
                       <div>
                         <div className="font-display font-bold text-slate-900 dark:text-slate-100">
@@ -327,8 +327,8 @@ export function ParentPortalView({
         </div>
       ) : (
         /* STEP 2: CONNECTED CHILD DASHBOARD */
-        <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-4 sm:space-y-6">
+          <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div className="space-y-1">
               <div className="text-xs font-semibold text-pink-700 dark:text-pink-400">
                 {isEn ? 'Linked child' : 'Enfant connecté'} ·{' '}

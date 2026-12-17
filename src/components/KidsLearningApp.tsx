@@ -847,27 +847,27 @@ export function KidsLearningApp({
       {/* PAGE 1 : WELCOME WITH BOLIDE & SAMI                               */}
       {/* ================================================================= */}
       {page === 'accueil' && (
-        <section className="space-y-8">
-          <div className="bg-white/95 dark:bg-slate-900/95 border-2 border-pink-200 dark:border-slate-800 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-6">
-              <div className="space-y-5">
+        <section className="space-y-4 sm:space-y-8">
+          <div className="bg-white/95 dark:bg-slate-900/95 border-2 border-pink-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div className="lg:col-span-6 p-3.5 sm:p-10 flex flex-col justify-between gap-3.5 sm:gap-6">
+              <div className="space-y-3 sm:space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <FlowerBlossom variant="pink" className="w-6 h-6" />
-                    <FlowerBlossom variant="blue" className="w-5 h-5" />
-                    <span className="text-xs font-semibold text-pink-800 dark:text-pink-300">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <FlowerBlossom variant="pink" className="w-5 h-5 sm:w-6 sm:h-6" />
+                    <FlowerBlossom variant="blue" className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span className="text-[11px] sm:text-xs font-semibold text-pink-800 dark:text-pink-300">
                       {isEn
                         ? 'Welcome Garden · Preschool'
                         : 'Jardin d’accueil · Maternelle'}
                     </span>
                   </div>
-                  <span className="font-mono-tabular text-xs font-bold text-sky-800 dark:text-sky-300">
+                  <span className="font-mono-tabular text-[11px] sm:text-xs font-bold text-sky-800 dark:text-sky-300">
                     {totalStars} / 60 ★ · {completedLevelsCount} / 12{' '}
                     {isEn ? 'lessons' : 'leçons'}
                   </span>
                 </div>
 
-                <h1 className="font-display text-3xl sm:text-5xl font-bold text-slate-900 dark:text-slate-100 leading-tight text-balance">
+                <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-slate-100 leading-tight text-balance">
                   {isEn ? (
                     <>
                       Welcome!{' '}
@@ -896,13 +896,13 @@ export function KidsLearningApp({
                 </h1>
 
                 {/* Talking Red Car (Bolide - Girl Child Voice) & Boy Pilot (Sami - Boy Child Voice) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 pt-0.5">
                   <button
                     type="button"
                     onClick={() => handleGreet('girl')}
-                    className="flex items-center gap-3 bg-transparent border-0 p-1.5 min-h-[68px] hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+                    className="flex items-center gap-2 sm:gap-3 bg-transparent border-0 p-1 sm:p-1.5 min-h-[54px] sm:min-h-[68px] hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    <div className="w-20 h-20 animate-kid-wave shrink-0">
+                    <div className="w-12 h-12 sm:w-20 sm:h-20 animate-kid-wave shrink-0">
                       <ResilientImage
                         src={TRUCK_PORTRAIT_IMG}
                         alt={
@@ -911,17 +911,17 @@ export function KidsLearningApp({
                             : "Bolide le camion rouge souriant bouge et parle avec sa voix d'enfant"
                         }
                         priority="high"
-                        className="w-full h-full object-cover rounded-2xl shadow-sm"
+                        className="w-full h-full object-cover rounded-xl sm:rounded-2xl shadow-sm"
                       />
                     </div>
-                    <div className="text-left">
-                      <div className="font-display text-lg font-bold text-pink-700 dark:text-pink-400">
+                    <div className="text-left min-w-0">
+                      <div className="font-display text-sm sm:text-lg font-bold text-pink-700 dark:text-pink-400 leading-tight">
                         Bolide
                       </div>
-                      <div className="text-xs font-medium text-pink-900 dark:text-pink-200">
+                      <div className="text-[11px] sm:text-xs font-medium text-pink-900 dark:text-pink-200 leading-tight">
                         {isEn
-                          ? 'Little girl voice · Tap me!'
-                          : 'Voix de petite fille · Touche-moi !'}
+                          ? 'Girl voice · Tap!'
+                          : 'Voix fille · Touche !'}
                       </div>
                     </div>
                   </button>
@@ -929,9 +929,9 @@ export function KidsLearningApp({
                   <button
                     type="button"
                     onClick={() => handleGreet('boy')}
-                    className="flex items-center gap-3 bg-transparent border-0 p-1.5 min-h-[68px] hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
+                    className="flex items-center gap-2 sm:gap-3 bg-transparent border-0 p-1 sm:p-1.5 min-h-[54px] sm:min-h-[68px] hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    <div className="w-20 h-20 animate-kid-float shrink-0">
+                    <div className="w-12 h-12 sm:w-20 sm:h-20 animate-kid-float shrink-0">
                       <ResilientImage
                         src={PILOT_PORTRAIT_IMG}
                         alt={
@@ -940,24 +940,24 @@ export function KidsLearningApp({
                             : 'Sami le petit pilote en bleu bouge et dit bonjour'
                         }
                         priority="high"
-                        className="w-full h-full object-cover rounded-2xl shadow-sm"
+                        className="w-full h-full object-cover rounded-xl sm:rounded-2xl shadow-sm"
                       />
                     </div>
-                    <div className="text-left">
-                      <div className="font-display text-lg font-bold text-sky-700 dark:text-sky-400">
+                    <div className="text-left min-w-0">
+                      <div className="font-display text-sm sm:text-lg font-bold text-sky-700 dark:text-sky-400 leading-tight">
                         Sami
                       </div>
-                      <div className="text-xs font-medium text-sky-900 dark:text-sky-200">
+                      <div className="text-[11px] sm:text-xs font-medium text-sky-900 dark:text-sky-200 leading-tight">
                         {isEn
-                          ? 'Little boy voice · Tap me!'
-                          : 'Voix de petit garçon · Touche-moi !'}
+                          ? 'Boy voice · Tap!'
+                          : 'Voix garçon · Touche !'}
                       </div>
                     </div>
                   </button>
                 </div>
 
                 {/* Child Name + Class Section */}
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-2">
                   <input
                     type="text"
                     value={childName}
@@ -966,21 +966,21 @@ export function KidsLearningApp({
                       isEn ? 'Your first name (e.g. Maya)' : 'Ton prénom (ex. : Maya)'
                     }
                     aria-label={isEn ? 'Your first name' : 'Ton prénom'}
-                    className="min-h-[48px] px-4 py-2.5 text-sm rounded-2xl border-2 border-pink-200 dark:border-slate-700 bg-pink-50/40 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-full sm:max-w-xs focus:bg-white dark:focus:bg-slate-800 focus:border-sky-400 focus:outline-none"
+                    className="min-h-[42px] sm:min-h-[48px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm rounded-xl sm:rounded-2xl border-2 border-pink-200 dark:border-slate-700 bg-pink-50/40 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 w-full sm:max-w-xs focus:bg-white dark:focus:bg-slate-800 focus:border-sky-400 focus:outline-none"
                   />
                   <div
                     role="group"
                     aria-label={
                       isEn ? 'Your preschool class' : 'Ta classe de maternelle'
                     }
-                    className="flex flex-wrap items-center gap-1.5 p-1.5 bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 rounded-2xl w-full sm:w-fit"
+                    className="grid grid-cols-3 gap-1 sm:gap-1.5 p-1 sm:p-1.5 bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700 rounded-xl sm:rounded-2xl w-full sm:w-fit"
                   >
                     {SECTION_CLASSES.map((sec) => (
                       <button
                         key={sec.key}
                         type="button"
                         onClick={() => setSectionClass(sec.key)}
-                        className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-[0.98] cursor-pointer whitespace-nowrap ${
+                        className={`min-h-[38px] sm:min-h-[44px] px-1.5 sm:px-3.5 py-1.5 text-[10px] sm:text-sm font-bold rounded-lg sm:rounded-xl transition-all active:scale-[0.98] cursor-pointer text-center leading-tight ${
                           sectionClass === sec.key
                             ? 'bg-sky-600 text-white'
                             : 'text-sky-900 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-slate-700'
@@ -992,33 +992,33 @@ export function KidsLearningApp({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-pink-50 to-sky-50 dark:from-pink-950/40 dark:to-sky-950/40 border border-pink-200/70 dark:border-slate-700">
-                  <p className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-pink-50 to-sky-50 dark:from-pink-950/40 dark:to-sky-950/40 border border-pink-200/70 dark:border-slate-700">
+                  <p className="text-xs sm:text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
                     « {greetingBanner} »
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => {
                     onNavigatePage('domaines');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="w-full sm:w-auto justify-center inline-flex items-center gap-3 min-h-[52px] px-6 py-4 text-base font-bold rounded-2xl bg-gradient-to-r from-pink-600 to-sky-600 text-white hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
+                  className="w-full sm:w-auto justify-center inline-flex items-center gap-2.5 min-h-[44px] sm:min-h-[52px] px-4 sm:px-6 py-2.5 sm:py-4 text-sm sm:text-base font-bold rounded-xl sm:rounded-2xl bg-gradient-to-r from-pink-600 to-sky-600 text-white hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>
                     {isEn
                       ? 'Choose a subject to study'
                       : 'Choisir une matière à étudier'}
                   </span>
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-6 min-h-[300px] bg-pink-50/40 dark:bg-slate-800 overflow-hidden">
+            <div className="lg:col-span-6 h-44 sm:h-64 lg:h-auto lg:min-h-[300px] bg-pink-50/40 dark:bg-slate-800 overflow-hidden">
               <ResilientImage
                 src={WELCOME_SCENE_IMG}
                 alt={
@@ -1043,44 +1043,44 @@ export function KidsLearningApp({
       {/* PAGE 2 : SUBJECT GARDEN                                           */}
       {/* ================================================================= */}
       {page === 'domaines' && (
-        <section className="space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 bg-white/95 dark:bg-slate-900/95 border-2 border-sky-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <FlowerBlossom variant="pink" className="w-6 h-6" />
-                <FlowerBlossom variant="blue" className="w-6 h-6" />
-                <span className="text-xs font-semibold text-sky-800 dark:text-sky-300">
+        <section className="space-y-4 sm:space-y-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-white/95 dark:bg-slate-900/95 border-2 border-sky-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-8">
+            <div className="space-y-1 sm:space-y-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <FlowerBlossom variant="pink" className="w-5 h-5 sm:w-6 sm:h-6" />
+                <FlowerBlossom variant="blue" className="w-5 h-5 sm:w-6 sm:h-6" />
+                <span className="text-[11px] sm:text-xs font-semibold text-sky-800 dark:text-sky-300">
                   {isEn
                     ? 'Page 2 · The Subject Garden'
                     : 'Page 2 · Le jardin des matières'}
                 </span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="font-display text-xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
                 {isEn
                   ? 'Which subject do you want to explore today?'
                   : 'Quelle matière veux-tu explorer aujourd’hui ?'}
               </h1>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+              <p className="text-xs sm:text-base text-slate-600 dark:text-slate-400">
                 {isEn
                   ? 'Tap any floral card to open your study corner and play the quiz!'
                   : 'Clique sur une image fleurie pour ouvrir ton espace d’étude puis jouer au quiz !'}
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => onNavigatePage('accueil')}
-                className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2.5 text-xs font-semibold rounded-xl border border-pink-200 dark:border-pink-800 bg-pink-50 dark:bg-pink-950/50 text-pink-900 dark:text-pink-200 hover:bg-pink-100 dark:hover:bg-pink-900/50 active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[44px] px-3 sm:px-4 py-2 text-xs font-semibold rounded-xl border border-pink-200 dark:border-pink-800 bg-pink-50 dark:bg-pink-950/50 text-pink-900 dark:text-pink-200 hover:bg-pink-100 dark:hover:bg-pink-900/50 active:scale-[0.98] transition-all cursor-pointer"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>{isEn ? 'Back to home' : 'Retour à l’accueil'}</span>
               </button>
             </div>
           </div>
 
-          {/* 4 Domain Blocks with Contextual Floral Artwork */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          {/* 4 Domain Blocks — 2x2 Grid Preserved on Android & PC */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:gap-6">
             {domains.map((domain, index) => {
               const isGirlTheme = index % 2 === 1;
               const domProg = progress[domain.id];
@@ -1099,7 +1099,7 @@ export function KidsLearningApp({
                   key={domain.id}
                   type="button"
                   onClick={() => handleSelectDomainAndStudy(domain.id)}
-                  className={`group relative rounded-3xl border-2 overflow-hidden text-left transition-all md:hover:-translate-y-1 active:scale-[0.98] cursor-pointer flex flex-col bg-white dark:bg-slate-900 ${
+                  className={`group relative rounded-2xl sm:rounded-3xl border-2 overflow-hidden text-left transition-all md:hover:-translate-y-1 active:scale-[0.98] cursor-pointer flex flex-col bg-white dark:bg-slate-900 ${
                     isGirlTheme
                       ? 'border-pink-300 dark:border-pink-800/80 hover:border-pink-400'
                       : 'border-sky-300 dark:border-sky-800/80 hover:border-sky-400'
@@ -1113,30 +1113,30 @@ export function KidsLearningApp({
                       fallbackTitle={domain.title}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    <div className="absolute top-3 left-3 pointer-events-none">
+                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3 pointer-events-none">
                       <FlowerBlossom
                         variant={isGirlTheme ? 'pink' : 'blue'}
-                        className="w-9 h-9 animate-kid-float"
+                        className="w-6 h-6 sm:w-9 sm:h-9 animate-kid-float"
                       />
                     </div>
-                    <div className="absolute top-3 right-3 pointer-events-none">
+                    <div className="absolute top-2 right-2 sm:top-3 sm:right-3 pointer-events-none">
                       <FlowerBlossom
                         variant={isGirlTheme ? 'blue' : 'pink'}
-                        className="w-8 h-8 animate-kid-wave"
+                        className="w-5 h-5 sm:w-8 sm:h-8 animate-kid-wave"
                       />
                     </div>
                   </div>
 
                   {/* Card Body */}
                   <div
-                    className={`p-6 flex-1 flex flex-col justify-between gap-4 ${
+                    className={`p-2.5 sm:p-6 flex-1 flex flex-col justify-between gap-2 sm:gap-4 ${
                       isGirlTheme
                         ? 'bg-pink-50/40 dark:bg-pink-950/20'
                         : 'bg-sky-50/40 dark:bg-sky-950/20'
                     }`}
                   >
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs font-semibold">
+                    <div className="space-y-1 sm:space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-xs font-semibold">
                         <span
                           className={
                             isGirlTheme
@@ -1144,34 +1144,29 @@ export function KidsLearningApp({
                               : 'text-sky-800 dark:text-sky-300'
                           }
                         >
-                          {isEn ? 'Current level:' : 'Niveau atteint :'}{' '}
                           {highestLevelLabel}
                         </span>
                         <span className="font-mono-tabular text-amber-700 dark:text-amber-400">
                           {domainStars} / 15 ★
                         </span>
                       </div>
-                      <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
+                      <h2 className="font-display text-sm sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
                         {domain.title}
                       </h2>
-                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                      <p className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 leading-snug line-clamp-2 sm:line-clamp-none">
                         {domain.shortDesc}
                       </p>
                     </div>
 
                     <div
-                      className={`inline-flex items-center gap-2 text-sm font-bold ${
+                      className={`inline-flex items-center gap-1 sm:gap-2 text-[11px] sm:text-sm font-bold ${
                         isGirlTheme
                           ? 'text-pink-700 dark:text-pink-400'
                           : 'text-sky-700 dark:text-sky-400'
                       }`}
                     >
-                      <span>
-                        {isEn
-                          ? 'Enter and study this subject'
-                          : 'Entrer et étudier ce domaine'}
-                      </span>
-                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      <span>{isEn ? 'Study' : 'Étudier'}</span>
+                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform group-hover:translate-x-1" />
                     </div>
                   </div>
                 </button>
@@ -1187,35 +1182,35 @@ export function KidsLearningApp({
       {/* PAGE 3 : STUDY AREA                                               */}
       {/* ================================================================= */}
       {page === 'etude' && (
-        <section className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center">
-            <div className="md:col-span-4 h-48 md:h-full bg-slate-50 dark:bg-slate-800 relative">
+        <section className="space-y-4 sm:space-y-6">
+          <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-12 items-stretch sm:items-center">
+            <div className="col-span-4 min-h-[120px] sm:h-full bg-slate-50 dark:bg-slate-800 relative">
               <ResilientImage
                 src={activeDomain.imageUrl}
                 alt={activeDomain.imageAlt}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute top-3 left-3 pointer-events-none">
-                <FlowerBlossom variant="pink" className="w-8 h-8" />
+              <div className="absolute top-2 left-2 sm:top-3 sm:left-3 pointer-events-none">
+                <FlowerBlossom variant="pink" className="w-6 h-6 sm:w-8 sm:h-8" />
               </div>
             </div>
 
-            <div className="md:col-span-8 p-6 sm:p-8 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="col-span-8 p-3 sm:p-8 space-y-2 sm:space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigatePage('domaines')}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -ml-2 text-xs font-bold text-sky-700 dark:text-sky-400 hover:text-sky-900 dark:hover:text-sky-300 active:scale-[0.98] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1 min-h-[34px] sm:min-h-[44px] px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold text-sky-700 dark:text-sky-400 hover:text-sky-900 dark:hover:text-sky-300 active:scale-[0.98] transition-all cursor-pointer"
                 >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>{isEn ? 'Change subject' : 'Changer de matière'}</span>
+                  <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span>{isEn ? 'Subjects' : 'Matières'}</span>
                 </button>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setFreePlayMode((m) => !m)}
-                    className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl border active:scale-[0.98] transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1 min-h-[34px] sm:min-h-[44px] px-2.5 sm:px-3.5 py-1 text-[10px] sm:text-xs font-semibold rounded-lg sm:rounded-xl border active:scale-[0.98] transition-all cursor-pointer ${
                       freePlayMode
                         ? 'bg-sky-50 dark:bg-sky-950/60 border-sky-300 dark:border-sky-700 text-sky-900 dark:text-sky-200'
                         : 'bg-pink-50 dark:bg-pink-950/60 border-pink-200 dark:border-pink-800 text-pink-900 dark:text-pink-200'
@@ -1223,18 +1218,16 @@ export function KidsLearningApp({
                   >
                     {freePlayMode ? (
                       <>
-                        <Unlock className="w-3.5 h-3.5" />
+                        <Unlock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         <span>
-                          {isEn
-                            ? 'Free Mode (all unlocked)'
-                            : 'Mode Libre (tout ouvert)'}
+                          {isEn ? 'Free Mode' : 'Mode Libre'}
                         </span>
                       </>
                     ) : (
                       <>
-                        <Lock className="w-3.5 h-3.5" />
+                        <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                         <span>
-                          {isEn ? 'Step-by-step path' : 'Parcours progressif'}
+                          {isEn ? 'Progressive' : 'Progressif'}
                         </span>
                       </>
                     )}
@@ -1243,45 +1236,44 @@ export function KidsLearningApp({
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-pink-700 dark:text-pink-400">
-                  {isEn ? 'Page 3 · Study Corner' : 'Page 3 · Espace d’étude'} ·{' '}
+                <div className="text-[10px] sm:text-xs font-semibold text-pink-700 dark:text-pink-400">
                   {activeDomain.title}
                 </div>
-                <h1 className="font-display text-2xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                <h1 className="font-display text-base sm:text-4xl font-bold text-slate-900 dark:text-slate-100 mt-0.5 leading-tight">
                   {activeLevelContent.lessonTitle}
                 </h1>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1">
+                <p className="text-[11px] sm:text-base text-slate-600 dark:text-slate-400 mt-0.5 sm:mt-1 line-clamp-2 sm:line-clamp-none">
                   {activeLevelContent.lessonSubtitle}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* 3-Level Path */}
-          <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-3xl p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <FlowerBlossom variant="blue" className="w-6 h-6" />
-                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
+          {/* 3-Level Path — 3 Columns Horizontal on Android & PC */}
+          <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 space-y-3 sm:space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <FlowerBlossom variant="blue" className="w-5 h-5 sm:w-6 sm:h-6" />
+                <h2 className="font-display text-sm sm:text-xl font-bold text-slate-900 dark:text-slate-100">
                   {isEn
-                    ? 'Your Learning Path: Easy → Intermediate → Expert'
-                    : 'Ton chemin de progression : Simple → Intermédiaire → Expert'}
+                    ? 'Easy → Intermediate → Expert'
+                    : 'Simple → Intermédiaire → Expert'}
                 </h2>
               </div>
-              <span className="text-xs text-slate-600 dark:text-slate-400">
+              <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
                 {isEn ? (
                   <>
-                    Score <strong className="text-pink-700 dark:text-pink-400">3 / 5 ★</strong> on the quiz to unlock the next level
+                    <strong className="text-pink-700 dark:text-pink-400">3 / 5 ★</strong> to unlock next
                   </>
                 ) : (
                   <>
-                    Obtiens <strong className="text-pink-700 dark:text-pink-400">3 / 5 ★</strong> au quiz pour débloquer le niveau suivant
+                    <strong className="text-pink-700 dark:text-pink-400">3 / 5 ★</strong> pour débloquer
                   </>
                 )}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-4">
               {DIFFICULTY_ORDER.map((lv, idx) => {
                 const lvlMeta = activeDomain.levels[lv];
                 const lvlProg = progress[selectedDomainId][lv];
@@ -1294,7 +1286,7 @@ export function KidsLearningApp({
                     type="button"
                     disabled={!isUnlocked}
                     onClick={() => handleSelectLevel(lv)}
-                    className={`min-h-[64px] p-4 rounded-2xl border-2 text-left transition-all active:scale-[0.98] flex items-center justify-between gap-3 ${
+                    className={`min-h-[82px] sm:min-h-[64px] p-2 sm:p-4 rounded-xl sm:rounded-2xl border-2 text-center sm:text-left transition-all active:scale-[0.98] flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-3 ${
                       !isUnlocked
                         ? 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 opacity-60 cursor-not-allowed'
                         : isCurrent
@@ -1304,9 +1296,9 @@ export function KidsLearningApp({
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-sky-300 dark:hover:border-sky-600 cursor-pointer'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 min-w-0">
                       <div
-                        className={`w-12 h-12 rounded-2xl flex items-center justify-center font-display text-lg font-bold shrink-0 ${
+                        className={`w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center font-display text-sm sm:text-lg font-bold shrink-0 ${
                           !isUnlocked
                             ? 'bg-slate-100 dark:bg-slate-800 text-slate-400'
                             : lvlProg.completed
@@ -1319,39 +1311,26 @@ export function KidsLearningApp({
                         }`}
                       >
                         {!isUnlocked ? (
-                          <Lock className="w-5 h-5" />
+                          <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
                         ) : lvlProg.completed ? (
-                          <CheckCircle2 className="w-6 h-6" />
+                          <CheckCircle2 className="w-4 h-4 sm:w-6 sm:h-6" />
                         ) : (
                           idx + 1
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="font-display text-base font-bold text-slate-900 dark:text-slate-100 truncate">
-                          {idx + 1}. {lvlMeta.label}
+                        <div className="font-display text-[11px] sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+                          {lvlMeta.label}
                         </div>
-                        <div className="text-xs text-slate-600 dark:text-slate-400 truncate">
+                        <div className="hidden sm:block text-xs text-slate-600 dark:text-slate-400 truncate">
                           {lvlMeta.cycleHint}
                         </div>
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0">
-                      <div className="font-mono-tabular text-xs font-bold text-amber-700 dark:text-amber-400">
+                    <div className="sm:text-right shrink-0">
+                      <div className="font-mono-tabular text-[10px] sm:text-xs font-bold text-amber-700 dark:text-amber-400">
                         {lvlProg.bestScore} / 5 ★
-                      </div>
-                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        {!isUnlocked
-                          ? isEn
-                            ? 'Locked'
-                            : 'Verrouillé'
-                          : lvlProg.completed
-                            ? isEn
-                              ? 'Done'
-                              : 'Réussi'
-                            : isEn
-                              ? 'Play'
-                              : 'À jouer'}
                       </div>
                     </div>
                   </button>
@@ -1360,18 +1339,18 @@ export function KidsLearningApp({
             </div>
           </div>
 
-          {/* Interactive Study Cards */}
-          <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-slate-100">
+          {/* Interactive Study Cards — 2 Columns on Android, 3 on PC */}
+          <div className="bg-white dark:bg-slate-900 border-2 border-pink-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 space-y-3.5 sm:space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-base sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
                 {isEn
-                  ? `Tap & listen cards (${activeLevelContent.label})`
-                  : `Cartes à toucher et écouter (${activeLevelContent.label})`}
+                  ? `Tap & listen (${activeLevelContent.label})`
+                  : `Cartes à écouter (${activeLevelContent.label})`}
               </h2>
               <button
                 type="button"
                 onClick={() => setSoundEnabled((s) => !s)}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 border border-sky-200 dark:border-sky-800 active:scale-[0.98] transition-transform cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[38px] sm:min-h-[44px] px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200 border border-sky-200 dark:border-sky-800 active:scale-[0.98] transition-transform cursor-pointer"
               >
                 {soundEnabled ? (
                   <>
@@ -1387,7 +1366,7 @@ export function KidsLearningApp({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3.5 md:gap-4">
               {activeLevelContent.cards.map((card, idx) => {
                 const isCardActive = activeCardId === card.id;
                 const isPink = idx % 2 === 0;
@@ -1404,7 +1383,7 @@ export function KidsLearningApp({
                         isPink ? 'girl' : 'boy'
                       );
                     }}
-                    className={`min-h-[72px] p-4 sm:p-5 rounded-2xl border-2 text-left transition-all active:scale-[0.98] cursor-pointer flex items-center gap-4 ${
+                    className={`min-h-[60px] sm:min-h-[72px] p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border-2 text-left transition-all active:scale-[0.98] cursor-pointer flex items-center gap-2 sm:gap-4 ${
                       isCardActive
                         ? isPink
                           ? 'bg-pink-50 dark:bg-pink-950/50 border-pink-400 dark:border-pink-600'
@@ -1414,12 +1393,12 @@ export function KidsLearningApp({
                   >
                     {card.colorHex ? (
                       <span
-                        className="w-14 h-14 rounded-2xl border-2 border-white dark:border-slate-700 shrink-0 shadow-sm"
+                        className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border-2 border-white dark:border-slate-700 shrink-0 shadow-sm"
                         style={{ backgroundColor: card.colorHex }}
                       />
                     ) : (
                       <span
-                        className={`w-14 h-14 rounded-2xl font-display text-lg font-bold flex items-center justify-center shrink-0 border ${
+                        className={`w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl font-display text-sm sm:text-lg font-bold flex items-center justify-center shrink-0 border ${
                           isPink
                             ? 'bg-pink-100 dark:bg-pink-950/70 border-pink-200 dark:border-pink-800 text-pink-900 dark:text-pink-200'
                             : 'bg-sky-100 dark:bg-sky-950/70 border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200'
@@ -1430,15 +1409,15 @@ export function KidsLearningApp({
                     )}
 
                     <div className="min-w-0 flex-1">
-                      <div className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
+                      <div className="font-display text-xs sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight truncate">
                         {card.title}
                       </div>
-                      <div className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                      <div className="text-[11px] sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5 leading-tight line-clamp-2">
                         {card.subtitle}
                       </div>
                     </div>
 
-                    <Volume2 className="w-4 h-4 text-slate-400 shrink-0" />
+                    <Volume2 className="hidden sm:block w-4 h-4 text-slate-400 shrink-0" />
                   </button>
                 );
               })}
@@ -1476,23 +1455,22 @@ export function KidsLearningApp({
       {/* PAGE 4 : VIDEO QUIZ                                               */}
       {/* ================================================================= */}
       {page === 'quiz' && (
-        <section className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+        <section className="space-y-4 sm:space-y-6">
+          <div className="bg-white dark:bg-slate-900 border-2 border-sky-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-8 space-y-3.5 sm:space-y-6">
             {/* Top Header & Video Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <FlowerBlossom variant="pink" className="w-5 h-5" />
-                  <FlowerBlossom variant="blue" className="w-5 h-5" />
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                    {isEn ? 'Page 4 · Video Quiz' : 'Page 4 · Quiz Vidéo'} ·{' '}
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <FlowerBlossom variant="pink" className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <FlowerBlossom variant="blue" className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span className="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400">
                     {activeDomain.title} ·{' '}
                     {isEn
                       ? `${activeLevelContent.label} level`
                       : `Niveau ${activeLevelContent.label}`}
                   </span>
                 </div>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 mt-1">
+                <h1 className="font-display text-lg sm:text-3xl font-bold text-slate-900 dark:text-slate-100 mt-0.5 sm:mt-1">
                   {isEn ? (
                     <>
                       <span className="text-pink-600 dark:text-pink-400">Bolide</span> (3) &amp;{' '}
@@ -1507,7 +1485,7 @@ export function KidsLearningApp({
                 </h1>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => onNavigatePage('etude')}
@@ -1835,21 +1813,21 @@ export function KidsLearningApp({
             ) : (
               /* ACTIVE VIDEO QUESTION SLIDE */
               <div
-                className={`rounded-2xl border p-6 sm:p-8 ${
+                className={`rounded-xl sm:rounded-2xl border p-3 sm:p-8 ${
                   isGirlTurn
                     ? 'bg-pink-50/40 dark:bg-pink-950/25 border-pink-200 dark:border-pink-800'
                     : 'bg-sky-50/40 dark:bg-sky-950/25 border-sky-200 dark:border-sky-800'
                 }`}
               >
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                  {/* Talking Car Host (Bolide) */}
+                <div className="grid grid-cols-12 gap-2.5 sm:gap-4 md:gap-6 items-center">
+                  {/* Talking Car Host (Bolide — Left) */}
                   <div
-                    className={`md:col-span-3 flex md:flex-col items-center gap-3 text-center transition-opacity ${
+                    className={`col-span-6 order-1 md:col-span-3 md:order-1 flex md:flex-col items-center gap-2 sm:gap-3 text-center transition-opacity ${
                       isGirlTurn ? 'opacity-100' : 'opacity-40'
                     }`}
                   >
                     <div
-                      className={`w-24 h-24 sm:w-28 sm:h-28 shrink-0 ${
+                      className={`w-12 h-12 sm:w-20 sm:h-20 md:w-28 md:h-28 shrink-0 ${
                         isGirlTurn ? 'animate-kid-wave' : ''
                       }`}
                     >
@@ -1860,30 +1838,30 @@ export function KidsLearningApp({
                             ? 'Bolide asks this question'
                             : 'Bolide pose sa question'
                         }
-                        className="w-full h-full object-cover rounded-2xl shadow-sm"
+                        className="w-full h-full object-cover rounded-xl sm:rounded-2xl shadow-sm"
                       />
                     </div>
-                    <div className="text-left md:text-center">
-                      <div className="font-display font-bold text-pink-700 dark:text-pink-400">
+                    <div className="text-left md:text-center min-w-0">
+                      <div className="font-display text-sm sm:text-base font-bold text-pink-700 dark:text-pink-400 leading-tight">
                         Bolide
                       </div>
-                      <div className="text-xs font-medium text-pink-900 dark:text-pink-200">
+                      <div className="text-[11px] sm:text-xs font-medium text-pink-900 dark:text-pink-200 leading-tight">
                         {isGirlTurn
                           ? isEn
-                            ? 'Asks this question!'
-                            : 'Pose cette question !'
+                            ? 'Asks!'
+                            : 'Pose !'
                           : isEn
-                            ? 'Waits her turn'
-                            : 'Attend son tour'}
+                            ? 'Waits'
+                            : 'Attend'}
                       </div>
                     </div>
                   </div>
 
                   {/* Center Question Card */}
-                  <div className="md:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 space-y-5">
+                  <div className="col-span-12 order-3 md:col-span-6 md:order-2 bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-6 space-y-3 sm:space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
-                        className={`text-xs font-bold ${
+                        className={`text-[11px] sm:text-xs font-bold ${
                           isGirlTurn
                             ? 'text-pink-700 dark:text-pink-400'
                             : 'text-sky-700 dark:text-sky-400'
@@ -1891,8 +1869,8 @@ export function KidsLearningApp({
                       >
                         {currentQuestion.speakerRole} ·{' '}
                         {isEn
-                          ? `Question ${currentIndex + 1} of ${domainQuestions.length}`
-                          : `Question ${currentIndex + 1} sur ${domainQuestions.length}`}
+                          ? `Question ${currentIndex + 1} / ${domainQuestions.length}`
+                          : `Question ${currentIndex + 1} / ${domainQuestions.length}`}
                       </span>
                       <button
                         type="button"
@@ -1904,52 +1882,52 @@ export function KidsLearningApp({
                             currentQuestion.speaker
                           )
                         }
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-[44px] px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-[0.98] transition-all cursor-pointer"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                        <span>{isEn ? 'Listen again' : 'Réécouter'}</span>
+                        <span>{isEn ? 'Listen' : 'Réécouter'}</span>
                       </button>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-center gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4">
                       <PromptIllustration type={currentQuestion.promptVisual} />
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                      <h2 className="font-display text-base sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-snug">
                         {currentQuestion.question}
                       </h2>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 pt-1">
+                    <div className="grid grid-cols-1 gap-2 sm:gap-3 pt-0.5">
                       {currentQuestion.options.map((opt) => (
                         <button
                           key={opt.id}
                           type="button"
                           onClick={() => handleSelectAnswer(opt.id)}
-                          className={`min-h-[64px] flex items-center justify-between gap-4 p-3.5 rounded-2xl border-2 bg-white dark:bg-slate-800 text-left transition-all active:scale-[0.98] cursor-pointer ${
+                          className={`min-h-[52px] sm:min-h-[64px] flex items-center justify-between gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 bg-white dark:bg-slate-800 text-left transition-all active:scale-[0.98] cursor-pointer ${
                             isGirlTurn
                               ? 'border-pink-200 dark:border-pink-900 hover:border-pink-400 dark:hover:border-pink-600 hover:bg-pink-50/40 dark:hover:bg-pink-950/30'
                               : 'border-sky-200 dark:border-sky-900 hover:border-sky-400 dark:hover:border-sky-600 hover:bg-sky-50/40 dark:hover:bg-sky-950/30'
                           }`}
                         >
-                          <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-3 sm:gap-4">
                             <OptionVisual option={opt} />
-                            <span className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
+                            <span className="font-display text-sm sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
                               {opt.label}
                             </span>
                           </div>
-                          <CheckCircle2 className="w-5 h-5 text-slate-200 dark:text-slate-700 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-slate-200 dark:text-slate-700 shrink-0" />
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* Boy Pilot Host (Sami) */}
+                  {/* Boy Pilot Host (Sami — Right) */}
                   <div
-                    className={`md:col-span-3 flex md:flex-col items-center gap-3 text-center transition-opacity ${
+                    className={`col-span-6 order-2 md:col-span-3 md:order-3 flex flex-row-reverse md:flex-col items-center gap-2 sm:gap-3 text-center transition-opacity ${
                       !isGirlTurn ? 'opacity-100' : 'opacity-40'
                     }`}
                   >
                     <div
-                      className={`w-24 h-24 sm:w-28 sm:h-28 shrink-0 ${
+                      className={`w-12 h-12 sm:w-20 sm:h-20 md:w-28 md:h-28 shrink-0 ${
                         !isGirlTurn ? 'animate-kid-wave' : ''
                       }`}
                     >
@@ -1960,21 +1938,21 @@ export function KidsLearningApp({
                             ? 'Sami asks this question'
                             : 'Sami pose sa question'
                         }
-                        className="w-full h-full object-cover rounded-2xl shadow-sm"
+                        className="w-full h-full object-cover rounded-xl sm:rounded-2xl shadow-sm"
                       />
                     </div>
-                    <div className="text-left md:text-center">
-                      <div className="font-display font-bold text-sky-700 dark:text-sky-400">
+                    <div className="text-right md:text-center min-w-0">
+                      <div className="font-display text-sm sm:text-base font-bold text-sky-700 dark:text-sky-400 leading-tight">
                         Sami
                       </div>
-                      <div className="text-xs font-medium text-sky-900 dark:text-sky-200">
+                      <div className="text-[11px] sm:text-xs font-medium text-sky-900 dark:text-sky-200 leading-tight">
                         {!isGirlTurn
                           ? isEn
-                            ? 'Asks this question!'
-                            : 'Pose cette question !'
+                            ? 'Asks!'
+                            : 'Pose !'
                           : isEn
-                            ? 'Waits his turn'
-                            : 'Attend son tour'}
+                            ? 'Waits'
+                            : 'Attend'}
                       </div>
                     </div>
                   </div>
@@ -1986,7 +1964,7 @@ export function KidsLearningApp({
           {/* JUMPING MASCOT AT BOTTOM-RIGHT */}
           {!quizFinished && (
             <div
-              className="fixed bottom-20 right-3 md:bottom-5 md:right-5 z-30 flex items-end gap-2 pointer-events-none select-none"
+              className="fixed bottom-20 right-2.5 md:bottom-5 md:right-5 z-30 flex items-end gap-2 pointer-events-none select-none"
               aria-live="polite"
             >
               <span
@@ -2009,7 +1987,7 @@ export function KidsLearningApp({
                     : `Question de ${currentQuestion.speakerName}`}
               </span>
 
-              <div className="w-16 h-16 md:w-28 md:h-28 animate-kid-jump">
+              <div className="w-12 h-12 md:w-28 md:h-28 animate-kid-jump">
                 <ResilientImage
                   src={isGirlTurn ? TRUCK_PORTRAIT_IMG : PILOT_PORTRAIT_IMG}
                   alt={
@@ -2017,7 +1995,7 @@ export function KidsLearningApp({
                       ? `${currentQuestion.speakerName} jumps at bottom right`
                       : `${currentQuestion.speakerName} saute en bas à droite de la page`
                   }
-                  className="w-full h-full object-cover rounded-2xl shadow-md"
+                  className="w-full h-full object-cover rounded-xl sm:rounded-2xl shadow-md"
                 />
               </div>
             </div>
